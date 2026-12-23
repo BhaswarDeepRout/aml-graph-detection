@@ -1,0 +1,36 @@
+# Baselines frozen after Milestone 2, git tag baselines-v1. Do not change.
+#
+# Test policy: 9-10 September is scored once, with all models together, after
+# the graph neural network is final. Nothing may be changed after seeing it.
+#
+# Chosen on validation days only. Evidence: reports/baselines_validation.md.
+
+train_end: 2022-09-06        # no model is retrained on the validation days
+threshold_days: [2022-09-07, 2022-09-08]  # best-F1 threshold, one per seed and view
+test_days: [2022-09-09, 2022-09-10]       # also reported day by day
+windows: [1, 24, 48]
+seeds: [0, 1, 2]
+alerts_per_day: [100, 500, 1000]
+
+# Fixed LightGBM settings (learning rate, sampling) are in configs/baselines.yaml.
+models:
+  ACH rule: {}
+  ACH rule, no conversion: {}
+  Account activity (24h): {}
+  ACH, then activity: {}
+  Logistic regression:
+    features: tabular
+    train_start: 2022-09-01
+    alpha: 0.001
+  LightGBM, tabular:
+    features: tabular
+    # 1 September feeds the windows but is not trained on.
+    train_start: 2022-09-02
+    trees: 100
+    params: {num_leaves: 63, min_child_samples: 500, lambda_l2: 10}
+  LightGBM, tabular + graph:
+    features: graph
+    # 1 September is trained on.
+    train_start: 2022-09-01
+    trees: 400
+    params: {num_leaves: 15, min_child_samples: 500, lambda_l2: 10}

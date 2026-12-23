@@ -3,13 +3,16 @@
 Usage: python -m src.gnn.train                       every run
        python -m src.gnn.train --variants raw        one variant
        python -m src.gnn.train --smoke               quick laptop check
+       python -m src.gnn.train --timing              one epoch, to plan the full job
 
 A finished run is skipped, so an interrupted job can simply be started again.
+With --until, no run is started that is not expected to finish by then.
 """
 
 import argparse
 import json
 import time
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -80,14 +83,17 @@ def train_one(graph, history, sizes, rows, train, val, variant, seed, cfg, base)
             loss.backward()
             optimiser.step()
             total += loss.detach() * len(batch)
+        mean_loss = float(total / len(train))  # also waits for the GPU to finish
+        train_seconds = time.time() - start
         scores = predict(
             model, graph, history, val_payments, limits, settings["score_batch_size"]
         )
         result = {
             "epoch": epoch,
-            "loss": float(total / len(train)),
+            "loss": mean_loss,
             "metrics": evaluate(rows_val, scores, base["alerts_per_day"]),
             "patterns": pattern_recall(rows_val, [scores], base["pattern_alerts"]),
+            "train_seconds": train_seconds,
             "seconds": time.time() - start,
         }
         epochs.append(result)
@@ -100,6 +106,13 @@ def train_one(graph, history, sizes, rows, train, val, variant, seed, cfg, base)
     return epochs
 
 
+def longest_run(out: Path, fold: str) -> float:
+    """Seconds taken by the slowest finished run on this fold, 0 if there is none."""
+    runs = [json.loads(p.read_text(encoding="utf-8")) for p in out.glob("*.json")]
+    times = [sum(e["seconds"] for e in r["epochs"]) for r in runs if r["fold"] == fold]
+    return max(times, default=0.0)
+
+
 def main() -> None:
     cfg, base = load_config("gnn"), load_config("baselines")
     parser = argparse.ArgumentParser()
@@ -108,13 +121,20 @@ def main() -> None:
     parser.add_argument(
         "--seeds", nargs="+", type=int, default=cfg["training"]["seeds"]
     )
-    parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--until", type=float, help="Unix time to finish by")
+    quick = parser.add_mutually_exclusive_group()
+    quick.add_argument("--smoke", action="store_true")
+    quick.add_argument("--timing", action="store_true")
     args = parser.parse_args()
 
     out = ROOT / cfg["runs"]
     if args.smoke:
         out = out.with_name(out.name + "_smoke")
         cfg["training"]["epochs"] = cfg["smoke"]["epochs"]
+    if args.timing:
+        out = out.with_name(out.name + "_timing")
+        cfg["training"]["epochs"] = 1
+        args.variants, args.folds, args.seeds = ["raw"], ["B"], [0]
     out.mkdir(parents=True, exist_ok=True)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -135,6 +155,10 @@ def main() -> None:
                 raise SystemExit(f"{path} used other settings. Move it away first.")
             print(f"[{number}/{len(todo)}] {path.stem}: already done")
             continue
+        if args.until and time.time() + longest_run(out, fold) > args.until:
+            # Stop, rather than look for a shorter run: the next session goes on here.
+            print(f"[{number}/{len(todo)}] {path.stem}: left for a later session")
+            break
         print(f"[{number}/{len(todo)}] {path.stem}", flush=True)
         masks = [between(rows, base["folds"][fold][part]) for part in ("train", "val")]
         if args.smoke:
@@ -160,6 +184,8 @@ def main() -> None:
         partial = path.with_suffix(".part")
         partial.write_text(json.dumps(result), encoding="utf-8")
         partial.replace(path)
+    if device == "cuda":
+        print(f"Peak GPU memory: {torch.cuda.max_memory_allocated() / 1e9:.1f} GB")
 
 
 if __name__ == "__main__":

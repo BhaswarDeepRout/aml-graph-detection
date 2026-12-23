@@ -11,6 +11,9 @@ wandb/
 # Secrets
 .env
 kaggle.json
+credentials.json
+access_token
+.kaggle/
 
 # Python
 __pycache__/

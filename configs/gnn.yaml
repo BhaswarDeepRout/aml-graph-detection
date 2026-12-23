@@ -28,6 +28,12 @@ variants:
   # Control: the same network with no messages, so it sees one payment only.
   no_messages: {drop: [], layers: 0}
 
+kaggle:
+  # A session starts no run that should not finish by then. Kaggle stops it at 12.
+  session_hours: 9
+  # What each GPU trains.
+  jobs: [[raw], [no_quirks, no_messages]]
+
 # Laptop check only. Scores from it are not comparable with any other result.
 smoke:
   normal_payments: 100000

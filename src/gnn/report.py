@@ -99,6 +99,8 @@ def main() -> None:
     epochs = {name: choose_epoch(by_fold) for name, by_fold in runs.items()}
     results = {name: summarise(runs[name], epochs[name][0]) for name in runs}
     example = runs["raw"]["A"][0]
+    everything = [r for by_fold in runs.values() for rs in by_fold.values() for r in rs]
+    trained_on = {f"{r['device']} with PyTorch {r['torch']}" for r in everything}
 
     parts = [
         "# Plain GINE: validation results",
@@ -111,7 +113,7 @@ def main() -> None:
         "Plain GINE is what the graph adds.\n"
         "- LightGBM was tuned over 12 settings. The GINE uses one setting, and only "
         "its number of epochs was chosen on these folds.\n"
-        f"- Trained on {example['device']} with PyTorch {example['torch']}.",
+        f"- Trained on {', '.join(sorted(trained_on))}.",
     ]
 
     header = ["Model", "View", "PR-AUC"]

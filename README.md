@@ -29,7 +29,7 @@ python -m src.baselines.tune       # slow: tries every setting on both time fold
 python -m src.baselines.validate   # rebuilds reports/baselines_validation.md
 ```
 
-The graph neural network needs `requirements-gnn.txt` and an NVIDIA GPU for full training. [notebooks/kaggle_plain_gine.ipynb](notebooks/kaggle_plain_gine.ipynb) runs it on a free Kaggle GPU. On a laptop, this checks that the code works, on a small sample:
+The graph neural network needs `requirements-gnn.txt` and an NVIDIA GPU for full training. [notebooks/kaggle_plain_gine.ipynb](notebooks/kaggle_plain_gine.ipynb) runs it on a free Kaggle GPU. After `kaggle auth login`, `python scripts/kaggle_run.py timing` starts a private one-epoch run that estimates the total time, and `python scripts/kaggle_run.py 1` starts the full job. If one session is not enough, `2` continues it. On a laptop, this checks that the code works, on a small sample:
 
 ```bash
 pip install -r requirements-gnn.txt

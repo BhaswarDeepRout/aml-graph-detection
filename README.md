@@ -4,12 +4,12 @@ Detecting money-laundering patterns in bank transaction networks with graph mach
 
 Laundering rarely looks suspicious one transaction at a time. It shows up in the *shape* of the money flow: fan-outs, fan-ins, cycles and layered chains across accounts. This project tests how much a graph model adds over strong tabular baselines, and turns the scores into alerts a human investigator can review.
 
-**Status:** early setup. No results yet.
+**Status:** data audit done ([report](reports/data_audit.md)). No model results yet.
 
 ## Plan
 
 1. Data audit and leakage checks
-2. Baselines: activity-ranking heuristic, then gradient-boosted trees
+2. Baselines: flag every ACH payment, activity-ranking heuristic, then gradient-boosted trees
 3. Edge-classification graph neural network on the directed transaction multigraph
 4. Evaluation by precision-recall and alert budget, not accuracy
 5. Investigator view: flagged subgraph, explanation and case summary
@@ -23,6 +23,7 @@ The data is **synthetic**: it was produced by a simulator, and no real people or
 ```bash
 pip install -r requirements.txt
 python scripts/download_data.py
+python -m src.data.audit   # rebuilds reports/data_audit.md
 ```
 
 | File | Contents |
@@ -30,7 +31,7 @@ python scripts/download_data.py
 | `data/raw/HI-Small_Trans.csv` | About 5 million transactions with a laundering label |
 | `data/raw/HI-Small_Patterns.txt` | Laundering transactions grouped by pattern type |
 
-**Known artefact:** the dataset's primary period is 1-10 September 2022. The dataset page notes that later transactions are laundering only, so keeping them makes the task artificially easy. They must be excluded from training and evaluation.
+**Known artefact:** the dataset's primary period is 1-10 September 2022. The file also holds 1,108 later transactions, dated 11-18 September, and 655 of them (59.1%) are laundering, against 0.09% in the main period. Keeping them would let a model score well just by reading the date, so they are excluded from training and evaluation. See the [data audit](reports/data_audit.md).
 
 ## Reference
 

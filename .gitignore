@@ -1,0 +1,28 @@
+# Data and model artefacts (large, re-creatable)
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+models/
+mlruns/
+wandb/
+*.pt
+*.ckpt
+
+# Secrets
+.env
+kaggle.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

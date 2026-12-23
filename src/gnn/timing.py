@@ -1,13 +1,10 @@
-"""Turn the one-epoch timing run into an estimate for the full job.
+"""Turn the one-epoch timing runs into an estimate for the full job.
 
-Usage: python -m src.gnn.timing --setup-minutes 12
+Usage: python -m src.gnn.timing --config gnn_reverse --setup-minutes 12
 
-The timing run is `python -m src.gnn.train --timing`: one epoch of `raw` on fold B.
-Assumptions:
-- Time grows in proportion to the number of payments trained on and scored.
-- `no_quirks` is as slow as `raw`, because it samples the same neighbours.
-- `no_messages` takes somewhere between no time and as long as `raw`, so the
-  estimate is a range.
+The timing runs are `python -m src.gnn.train --timing`: one epoch of each variant on
+fold B. Assumption: time grows in proportion to the number of payments trained on
+and scored.
 """
 
 import argparse
@@ -44,41 +41,48 @@ def split_sessions(runs: list[float], budget: float) -> list[float]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--config", default="gnn")
     parser.add_argument("--setup-minutes", type=float, required=True)
-    setup = parser.parse_args().setup_minutes / 60
+    args = parser.parse_args()
+    setup = args.setup_minutes / 60
 
-    cfg, base = load_config("gnn"), load_config("baselines")
+    cfg, base = load_config(args.config), load_config("baselines")
     folder = ROOT / f"{cfg['runs']}_timing"
-    run = json.loads((folder / "raw_B_seed0.json").read_text(encoding="utf-8"))
     rows = pd.read_parquet(ROOT / base["rows"], columns=["timestamp"])
     sizes = {
         fold: tuple(int(between(rows, days[part]).sum()) for part in ("train", "val"))
         for fold, days in base["folds"].items()
     }
-    epoch, limit = run["epochs"][0], cfg["kaggle"]["session_hours"]
-    hours = run_hours(epoch, sizes, cfg["training"]["epochs"])
+    hours = {}
+    for name in cfg["variants"]:
+        path = folder / f"{name}_B_seed0.json"
+        run = json.loads(path.read_text(encoding="utf-8"))
+        epoch = run["epochs"][0]
+        hours[name] = run_hours(epoch, sizes, cfg["training"]["epochs"])
+        each = ", ".join(f"fold {fold} {h:.2f} h" for fold, h in hours[name].items())
+        print(
+            f"{name}: {epoch['seconds']:.0f} s per epoch on fold B "
+            f"({epoch['train_seconds']:.0f} s training), "
+            f"{run['peak_gpu_gb']:.1f} GB GPU memory at most. One full run: {each}"
+        )
 
-    print(f"Measured on {run['device']}: {epoch['seconds']:.0f} s for one epoch")
-    print(f"  training {epoch['train_seconds']:.0f} s, scoring the rest")
     print(f"Setup before training: {setup * 60:.0f} min")
-    for fold, value in hours.items():
-        print(f"One full run on fold {fold}: {value:.2f} h")
-    for label, control in (("At least", 0.0), ("At most", 1.0)):
-        slowest = []
-        for job in cfg["kaggle"]["jobs"]:
-            runs = [
-                hours[fold] * (control if name == "no_messages" else 1.0)
-                for _ in cfg["training"]["seeds"]
-                for fold in base["folds"]
-                for name in job
-            ]
-            slowest.append(split_sessions(runs, limit - setup))
-        # The GPUs work side by side, so a session lasts as long as the slower one.
-        count = max(len(s) for s in slowest)
-        padded = [s + [0.0] * (count - len(s)) for s in slowest]
-        total = [setup + max(pair) for pair in zip(*padded, strict=True)]
-        each = " + ".join(f"{h:.1f}" for h in total)
-        print(f"{label}: {sum(total):.1f} h in {count} session(s) ({each})")
+    limit, slowest = cfg["kaggle"]["session_hours"], []
+    for job in cfg["kaggle"]["jobs"]:
+        runs = [
+            hours[name][fold]
+            for _ in cfg["training"]["seeds"]
+            for fold in base["folds"]
+            for name in job
+        ]
+        print(f"GPU for {', '.join(job)}: {sum(runs):.1f} h of training")
+        slowest.append(split_sessions(runs, limit - setup))
+    # The GPUs work side by side, so a session lasts as long as the slower one.
+    count = max(len(s) for s in slowest)
+    padded = [s + [0.0] * (count - len(s)) for s in slowest]
+    total = [setup + max(pair) for pair in zip(*padded, strict=True)]
+    each = " + ".join(f"{h:.1f}" for h in total)
+    print(f"Full job: {sum(total):.1f} h in {count} session(s) ({each})")
 
 
 if __name__ == "__main__":

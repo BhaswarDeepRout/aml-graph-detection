@@ -3,7 +3,13 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-COLOURS = {"raw": "#257de0", "no_quirks": "#f47230", "no_messages": "#00b894"}
+COLOURS = {
+    "raw": "#257de0",
+    "no_quirks": "#f47230",
+    "no_messages": "#00b894",
+    "reverse": "#f47230",
+    "reverse_ego": "#00b894",
+}
 INK, MUTED = "#191919", "#666666"
 
 
@@ -43,7 +49,8 @@ def draw_curves(runs: dict, titles: dict, baseline: dict, path) -> None:
     }
     for (title, values), row in zip(rows.items(), axes, strict=True):
         for fold, ax in zip(folds, row, strict=True):
-            for name, colour in COLOURS.items():
+            for name in titles:
+                colour = COLOURS[name]
                 curves = np.array([values(run) for run in runs[name][fold]])
                 epochs = np.arange(1, curves.shape[1] + 1)
                 low, high = curves.min(axis=0), curves.max(axis=0)

@@ -1,6 +1,7 @@
 import pytest
 
 from src.gnn.curves import best_epochs, still_improving
+from src.gnn.first_look import decide
 from src.gnn.report import goal_one, goal_two
 
 
@@ -38,3 +39,9 @@ def test_goal_two_needs_a_gap_larger_than_the_noise():
     assert goal_two({"mean": 0.61}, 0.5, 100)[2] == "better"
     assert goal_two({"mean": 0.59}, 0.5, 100)[2] == "no clear difference"
     assert goal_two({"mean": 0.39}, 0.5, 100)[2] == "worse"
+
+
+def test_rule_for_more_gpu_time():
+    assert decide({"raw": 0.3, "reverse": 0.4, "reverse_ego": 0.4}) == (True, True)
+    assert decide({"raw": 0.4, "reverse": 0.4, "reverse_ego": 0.5}) == (False, True)
+    assert decide({"raw": 0.3, "reverse": 0.4, "reverse_ego": 0.39}) == (True, False)

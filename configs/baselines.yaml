@@ -1,0 +1,66 @@
+# Settings for features, folds, metrics and baseline models.
+features: data/processed/development_features.parquet
+rows: data/processed/development_rows.parquet
+tuning: reports/baselines_tuning.json
+report: reports/baselines_validation.md
+numbers: reports/baselines_validation.json
+
+# Trailing windows in hours. They end just before the payment's own minute.
+windows: [1, 24, 48]
+
+# Test days (9-10 September) are never loaded here.
+folds:
+  A: {train: [2022-09-01, 2022-09-02], val: [2022-09-03, 2022-09-04]}
+  B: {train: [2022-09-01, 2022-09-06], val: [2022-09-07, 2022-09-08]}
+
+alerts_per_day: [100, 500, 1000]
+seeds: [0, 1, 2]
+
+logistic:
+  # Regularisation strength: higher is stricter.
+  alpha: [1000, 10, 0.1, 0.001]
+  max_iter: 300
+
+lightgbm:
+  fixed:
+    objective: binary
+    learning_rate: 0.05
+    feature_fraction: 0.7
+    bagging_fraction: 0.8
+    bagging_freq: 1
+    num_threads: 8
+    deterministic: true
+    force_row_wise: true
+    verbose: -1
+  # Each model is scored after every one of these tree counts.
+  trees: [100, 200, 400, 600]
+  # Both feature sets try exactly these settings.
+  grid:
+    - {num_leaves: 4, min_child_samples: 500, lambda_l2: 10}
+    - {num_leaves: 8, min_child_samples: 500, lambda_l2: 10}
+    - {num_leaves: 8, min_child_samples: 500, lambda_l2: 1}
+    - {num_leaves: 15, min_child_samples: 500, lambda_l2: 1}
+    - {num_leaves: 15, min_child_samples: 500, lambda_l2: 10}
+    - {num_leaves: 31, min_child_samples: 500, lambda_l2: 10}
+    - {num_leaves: 31, min_child_samples: 2000, lambda_l2: 10}
+    - {num_leaves: 31, min_child_samples: 500, lambda_l2: 100}
+    - {num_leaves: 63, min_child_samples: 500, lambda_l2: 10}
+    - {num_leaves: 63, min_child_samples: 500, lambda_l2: 100}
+    - {num_leaves: 63, min_child_samples: 2000, lambda_l2: 100}
+    - {num_leaves: 127, min_child_samples: 500, lambda_l2: 100}
+
+# Training rows start here in the "1 September as history only" experiment.
+history_only_start: 2022-09-02
+
+# Payment facts whose link to laundering looks like a simulator setting.
+quirks:
+  - payment_format
+  - payment_currency
+  - receiving_currency
+  - is_conversion
+  - is_self_transfer
+  - is_same_bank
+  - hour
+
+# Alerts per day used for recall by laundering pattern.
+pattern_alerts: 500

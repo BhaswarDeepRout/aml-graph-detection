@@ -4,7 +4,7 @@ Detecting money-laundering patterns in bank transaction networks with graph mach
 
 Laundering rarely looks suspicious one transaction at a time. It shows up in the *shape* of the money flow: fan-outs, fan-ins, cycles and layered chains across accounts. This project tests how much a graph model adds over strong tabular baselines, and turns the scores into alerts a human investigator can review.
 
-**Status:** data audit done ([report](reports/data_audit.md)). No model results yet.
+**Status:** data audit ([report](reports/data_audit.md)) and baselines on validation days ([report](reports/baselines_validation.md)) done. The test days have not been scored yet.
 
 ## Plan
 
@@ -23,7 +23,10 @@ The data is **synthetic**: it was produced by a simulator, and no real people or
 ```bash
 pip install -r requirements.txt
 python scripts/download_data.py
-python -m src.data.audit   # rebuilds reports/data_audit.md
+python -m src.data.audit           # rebuilds reports/data_audit.md
+python -m src.features.make        # builds features for the training and validation days
+python -m src.baselines.tune       # slow: tries every setting on both time folds
+python -m src.baselines.validate   # rebuilds reports/baselines_validation.md
 ```
 
 | File | Contents |

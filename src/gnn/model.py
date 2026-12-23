@@ -1,8 +1,9 @@
-"""Plain GINE that classifies payments (edges).
+"""GINE that classifies payments (edges).
 
 GINE: Hu et al., "Strategies for Pre-training Graph Neural Networks" (2020),
 through PyTorch Geometric's GINEConv. Classifying an edge from its two end
-accounts and its own facts follows IBM's Multi-GNN (arXiv 2306.11586).
+accounts and its own facts follows IBM's Multi-GNN (arXiv 2306.11586), and so do
+the two options: reverse messages and ego IDs.
 """
 
 import torch
@@ -22,7 +23,13 @@ def mlp(inputs: int, hidden: int, outputs: int, dropout: float) -> nn.Sequential
     )
 
 
-class PlainGINE(nn.Module):
+class PaymentGINE(nn.Module):
+    """With both options off, this is the plain GINE.
+
+    reverse: also use the payments each account sent, with weights of their own.
+    ego: mark the nodes that are the scored payment's own sender or receiver.
+    """
+
     def __init__(
         self,
         category_sizes: list[int],
@@ -31,6 +38,8 @@ class PlainGINE(nn.Module):
         dropout: float,
         layers: int,
         drop: tuple[str, ...] = (),
+        reverse: bool = False,
+        ego: bool = False,
     ):
         super().__init__()
         self.keep = [
@@ -51,6 +60,12 @@ class PlainGINE(nn.Module):
         )
         self.norms = nn.ModuleList(nn.LayerNorm(hidden) for _ in range(layers))
         self.output = mlp(3 * hidden, hidden, 1, dropout)
+        # Created last, so all variants start from the same weights where they agree.
+        self.sent_convs = nn.ModuleList(
+            GINEConv(mlp(hidden, hidden, hidden, dropout))
+            for _ in range(layers if reverse else 0)
+        )
+        self.ego = nn.Parameter(torch.randn(hidden) * 0.1) if ego else None
         self.register_buffer("mean", torch.zeros(len(NUMERIC)))
         self.register_buffer("std", torch.ones(len(NUMERIC)))
 
@@ -74,8 +89,18 @@ class PlainGINE(nn.Module):
         messages = self.encode(graph, tree.payment) + self.age(age)
         edges = torch.stack([tree.source, tree.target])
         h = self.start.expand(tree.num_nodes, -1)
-        for conv, norm in zip(self.convs, self.norms, strict=True):
-            h = norm(conv(h, edges, messages)).relu()
+        if self.ego is not None:
+            h = h + tree.ego.unsqueeze(1) * self.ego
+        if self.sent_convs:
+            got, sent = ~tree.sent, tree.sent
+            for conv, sent_conv, norm in zip(
+                self.convs, self.sent_convs, self.norms, strict=True
+            ):
+                received = conv(h, edges[:, got], messages[got])
+                h = norm(received + sent_conv(h, edges[:, sent], messages[sent])).relu()
+        else:
+            for conv, norm in zip(self.convs, self.norms, strict=True):
+                h = norm(conv(h, edges, messages)).relu()
         n = len(tree.scored)
         own = self.encode(graph, tree.scored)
         return self.output(torch.cat([h[:n], h[n : 2 * n], own], dim=1)).squeeze(1)

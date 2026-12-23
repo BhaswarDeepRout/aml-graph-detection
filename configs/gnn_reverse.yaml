@@ -1,0 +1,42 @@
+# Settings for the second GNN job: reverse messages and ego IDs.
+# Folds, metrics and quirks are in baselines.yaml. The finished plain runs keep
+# their own settings in gnn.yaml, and their results stay in data/processed/gnn_runs.
+runs: data/processed/gnn_runs_reverse
+graph: data/processed/development_graph.pt
+
+# The same history limits as the plain runs.
+history_hours: 48
+# Most recent earlier payments kept per account and direction, for each hop.
+neighbours: [100, 100]
+
+model:
+  hidden: 64
+  dropout: 0.1
+
+training:
+  epochs: 30
+  batch_size: 2048
+  score_batch_size: 4096
+  learning_rate: 0.001
+  # The rate follows half a cosine wave, from learning_rate down to almost 0.
+  decay: cosine
+  seeds: [0, 1, 2]
+
+variants:
+  # The plain GINE again: the control for longer training.
+  raw: {drop: [], layers: 2}
+  # Also messages along the payments an account sent.
+  reverse: {drop: [], layers: 2, reverse: true}
+  # Also a mark on the scored payment's own sender and receiver.
+  reverse_ego: {drop: [], layers: 2, reverse: true, ego: true}
+
+kaggle:
+  # A session starts no run that should not finish by then. Kaggle stops it at 12.
+  session_hours: 9
+  # What each GPU trains.
+  jobs: [[reverse, raw], [reverse_ego]]
+
+# Laptop check only. Scores from it are not comparable with any other result.
+smoke:
+  normal_payments: 20000
+  epochs: 2

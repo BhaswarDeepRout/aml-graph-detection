@@ -1,9 +1,10 @@
-"""Train the plain GINE on the two time folds and store each run's results.
+"""Train the GINE on the two time folds and store each run's results.
 
 Usage: python -m src.gnn.train                       every run
        python -m src.gnn.train --variants raw        one variant
        python -m src.gnn.train --smoke               quick laptop check
        python -m src.gnn.train --timing              one epoch, to plan the full job
+       python -m src.gnn.train --config gnn_reverse  the job with reverse messages
 
 A finished run is skipped, so an interrupted job can simply be started again.
 With --until, no run is started that is not expected to finish by then.
@@ -23,7 +24,7 @@ from src.config import ROOT, load_config
 from src.evaluation.metrics import evaluate
 from src.evaluation.patterns import pattern_recall
 from src.gnn.data import PaymentGraph
-from src.gnn.model import PlainGINE
+from src.gnn.model import PaymentGINE
 from src.gnn.sampler import History
 
 
@@ -41,34 +42,42 @@ def small_sample(rows: pd.DataFrame, mask: np.ndarray, normal: int) -> np.ndarra
 
 
 @torch.no_grad()
-def predict(model, graph, history, payments, limits, batch_size) -> np.ndarray:
+def predict(model, graph, sample, payments, batch_size) -> np.ndarray:
     model.eval()
-    scores = [
-        model(graph, history.sample(batch, limits))
-        for batch in payments.split(batch_size)
-    ]
+    scores = [model(graph, sample(batch)) for batch in payments.split(batch_size)]
     return torch.cat(scores).cpu().numpy()
 
 
 def train_one(graph, history, sizes, rows, train, val, variant, seed, cfg, base):
     """Train one model. Returns the validation results after every epoch."""
     device = graph.minute.device
-    settings, limits = cfg["training"], cfg["neighbours"]
+    settings, reverse = cfg["training"], variant.get("reverse", False)
     drop = base["quirks"] if variant["drop"] == "quirks" else variant["drop"]
     torch.manual_seed(seed)
-    model = PlainGINE(
+    model = PaymentGINE(
         sizes,
         cfg["history_hours"],
         layers=variant["layers"],
         drop=tuple(drop),
+        reverse=reverse,
+        ego=variant.get("ego", False),
         **cfg["model"],
     ).to(device)
     # The control has no layers, so it needs no neighbours.
-    limits = limits[: variant["layers"]]
+    limits = cfg["neighbours"][: variant["layers"]]
+
+    def sample(batch):
+        return history.sample(batch, limits, reverse)
+
     train = torch.from_numpy(train).to(device)
     val_payments = torch.from_numpy(val).to(device)
     model.fit_scaling(graph.numeric[train], float(graph.label[train].mean()))
     optimiser = torch.optim.Adam(model.parameters(), lr=settings["learning_rate"])
+    decay = None
+    if settings.get("decay") == "cosine":
+        decay = torch.optim.lr_scheduler.CosineAnnealingLR(
+            optimiser, T_max=settings["epochs"]
+        )
     rows_val = rows.iloc[val].reset_index(drop=True)
 
     epochs = []
@@ -77,19 +86,23 @@ def train_one(graph, history, sizes, rows, train, val, variant, seed, cfg, base)
         model.train()
         order = train[torch.randperm(len(train), device=device)]
         for batch in order.split(settings["batch_size"]):
-            logits = model(graph, history.sample(batch, limits))
+            logits = model(graph, sample(batch))
             loss = binary_cross_entropy_with_logits(logits, graph.label[batch])
             optimiser.zero_grad()
             loss.backward()
             optimiser.step()
             total += loss.detach() * len(batch)
+        rate = optimiser.param_groups[0]["lr"]
+        if decay:
+            decay.step()
         mean_loss = float(total / len(train))  # also waits for the GPU to finish
         train_seconds = time.time() - start
         scores = predict(
-            model, graph, history, val_payments, limits, settings["score_batch_size"]
+            model, graph, sample, val_payments, settings["score_batch_size"]
         )
         result = {
             "epoch": epoch,
+            "learning_rate": rate,
             "loss": mean_loss,
             "metrics": evaluate(rows_val, scores, base["alerts_per_day"]),
             "patterns": pattern_recall(rows_val, [scores], base["pattern_alerts"]),
@@ -114,18 +127,20 @@ def longest_run(out: Path, fold: str) -> float:
 
 
 def main() -> None:
-    cfg, base = load_config("gnn"), load_config("baselines")
     parser = argparse.ArgumentParser()
-    parser.add_argument("--variants", nargs="+", default=list(cfg["variants"]))
-    parser.add_argument("--folds", nargs="+", default=list(base["folds"]))
-    parser.add_argument(
-        "--seeds", nargs="+", type=int, default=cfg["training"]["seeds"]
-    )
+    parser.add_argument("--config", default="gnn")
+    parser.add_argument("--variants", nargs="+")
+    parser.add_argument("--folds", nargs="+")
+    parser.add_argument("--seeds", nargs="+", type=int)
     parser.add_argument("--until", type=float, help="Unix time to finish by")
     quick = parser.add_mutually_exclusive_group()
     quick.add_argument("--smoke", action="store_true")
     quick.add_argument("--timing", action="store_true")
     args = parser.parse_args()
+    cfg, base = load_config(args.config), load_config("baselines")
+    args.variants = args.variants or list(cfg["variants"])
+    args.folds = args.folds or list(base["folds"])
+    args.seeds = args.seeds or cfg["training"]["seeds"]
 
     out = ROOT / cfg["runs"]
     if args.smoke:
@@ -134,7 +149,7 @@ def main() -> None:
     if args.timing:
         out = out.with_name(out.name + "_timing")
         cfg["training"]["epochs"] = 1
-        args.variants, args.folds, args.seeds = ["raw"], ["B"], [0]
+        args.folds, args.seeds = ["B"], [0]
     out.mkdir(parents=True, exist_ok=True)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -167,6 +182,8 @@ def main() -> None:
         else:
             train, val = (np.flatnonzero(m) for m in masks)
         variant = cfg["variants"][name]
+        if device == "cuda":
+            torch.cuda.reset_peak_memory_stats()
         epochs = train_one(
             graph, history, sizes, rows, train, val, variant, seed, cfg, base
         )
@@ -178,14 +195,13 @@ def main() -> None:
             "settings": used,
             "torch": torch.__version__,
             "device": device,
+            "peak_gpu_gb": torch.cuda.max_memory_allocated() / 1e9,  # 0 on CPU
             "epochs": epochs,
         }
         # Written in one go, so a half-finished run never looks complete.
         partial = path.with_suffix(".part")
         partial.write_text(json.dumps(result), encoding="utf-8")
         partial.replace(path)
-    if device == "cuda":
-        print(f"Peak GPU memory: {torch.cuda.max_memory_allocated() / 1e9:.1f} GB")
 
 
 if __name__ == "__main__":

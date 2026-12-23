@@ -4,7 +4,7 @@ Detecting money-laundering patterns in bank transaction networks with graph mach
 
 Laundering rarely looks suspicious one transaction at a time. It shows up in the *shape* of the money flow: fan-outs, fan-ins, cycles and layered chains across accounts. This project tests how much a graph model adds over strong tabular baselines, and turns the scores into alerts a human investigator can review.
 
-**Status:** data audit ([report](reports/data_audit.md)) and baselines on validation days ([report](reports/baselines_validation.md)) done and frozen (tag `baselines-v1`). A plain graph neural network is ready to train ([goal](reports/gnn_goal.md)). The test days have not been scored yet.
+**Status:** data audit ([report](reports/data_audit.md)) and baselines on validation days ([report](reports/baselines_validation.md)) done and frozen (tag `baselines-v1`). A first, plain graph neural network is trained ([report](reports/gnn_plain.md)). It misses the [goal](reports/gnn_goal.md) set before training: on 7-8 September its PR-AUC is 0.386, against 0.551 for LightGBM with graph features. It was still improving when training stopped, so this is not its final result. The test days have not been scored yet.
 
 ## Plan
 

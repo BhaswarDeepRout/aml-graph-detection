@@ -1,0 +1,26 @@
+# Settings for data loading, the audit and the split.
+paths:
+  transactions: data/raw/HI-Small_Trans.csv
+  patterns: data/raw/HI-Small_Patterns.txt
+  report: reports/data_audit.md
+  numbers: reports/data_audit.json
+  figure: reports/figures/daily.png
+
+seed: 42
+
+# Rows after the last main day are dropped from training and evaluation.
+main_period:
+  first_day: 2022-09-01
+  last_day: 2022-09-10
+
+# Whole days only. Each date is the last day of that part.
+split:
+  train_end: 2022-09-06
+  val_end: 2022-09-08
+  target_shares: [0.60, 0.20, 0.20]
+
+audit:
+  # Share of each day's block, from the top of the CSV, used to size the file-order leak.
+  file_order_top_share: 0.001
+  # Exchange rates are only checked above this value, as small amounts are dominated by rounding.
+  rate_check_min_usd: 1000

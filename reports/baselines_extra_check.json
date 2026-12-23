@@ -1,0 +1,222 @@
+{
+  "name": "Graph without quirks or same-format counts",
+  "features": [
+    "amount_usd",
+    "sender_sent_count_1h",
+    "sender_sent_count_24h",
+    "sender_sent_count_48h",
+    "sender_sent_usd_1h",
+    "sender_sent_usd_24h",
+    "sender_sent_usd_48h",
+    "receiver_received_count_1h",
+    "receiver_received_count_24h",
+    "receiver_received_count_48h",
+    "receiver_received_usd_1h",
+    "receiver_received_usd_24h",
+    "receiver_received_usd_48h",
+    "sender_payees_1h",
+    "sender_payees_24h",
+    "sender_payees_48h",
+    "receiver_payers_1h",
+    "receiver_payers_24h",
+    "receiver_payers_48h",
+    "sender_received_count_1h",
+    "sender_received_count_24h",
+    "sender_received_count_48h",
+    "sender_received_usd_1h",
+    "sender_received_usd_24h",
+    "sender_received_usd_48h",
+    "sender_payers_1h",
+    "sender_payers_24h",
+    "sender_payers_48h",
+    "receiver_sent_count_1h",
+    "receiver_sent_count_24h",
+    "receiver_sent_count_48h",
+    "receiver_sent_usd_1h",
+    "receiver_sent_usd_24h",
+    "receiver_sent_usd_48h",
+    "receiver_payees_1h",
+    "receiver_payees_24h",
+    "receiver_payees_48h",
+    "pair_count_1h",
+    "pair_count_24h",
+    "pair_count_48h",
+    "reverse_pair_count_1h",
+    "reverse_pair_count_24h",
+    "reverse_pair_count_48h"
+  ],
+  "folds": {
+    "A": {
+      "all": {
+        "pr_auc": {
+          "mean": 0.13003655676423279,
+          "sd": 0.002103056090254602
+        },
+        "base_rate": {
+          "mean": 0.0019237630541064385,
+          "sd": 0.0
+        },
+        "f1": {
+          "mean": 0.18566735013413616,
+          "sd": 0.0026556605521385777
+        },
+        "threshold": {
+          "mean": 0.044413823559317216,
+          "sd": 0.003429009300177612
+        },
+        "precision@100": {
+          "mean": 0.43,
+          "sd": 0.010000000000000009
+        },
+        "recall@100": {
+          "mean": 0.10776942355889724,
+          "sd": 0.002506265664160401
+        },
+        "precision@500": {
+          "mean": 0.14,
+          "sd": 0.0026457513110645773
+        },
+        "recall@500": {
+          "mean": 0.17543859649122806,
+          "sd": 0.0033154778334142736
+        },
+        "precision@1000": {
+          "mean": 0.09049999999999998,
+          "sd": 0.0010000000000000009
+        },
+        "recall@1000": {
+          "mean": 0.22681704260651628,
+          "sd": 0.002506265664160401
+        }
+      },
+      "ach": {
+        "pr_auc": {
+          "mean": 0.15120687824994009,
+          "sd": 0.0021833592421999694
+        },
+        "base_rate": {
+          "mean": 0.012286886079381757,
+          "sd": 2.1245936804851847e-18
+        },
+        "f1": {
+          "mean": 0.20105077168694527,
+          "sd": 0.002478986807441484
+        },
+        "threshold": {
+          "mean": 0.044413823559317216,
+          "sd": 0.003429009300177612
+        },
+        "precision@100": {
+          "mean": 0.4383333333333333,
+          "sd": 0.01527525231651948
+        },
+        "recall@100": {
+          "mean": 0.12091954022988505,
+          "sd": 0.004213862708005366
+        },
+        "precision@500": {
+          "mean": 0.14133333333333334,
+          "sd": 0.003055050463303881
+        },
+        "recall@500": {
+          "mean": 0.1949425287356322,
+          "sd": 0.0042138627080053745
+        },
+        "precision@1000": {
+          "mean": 0.09100000000000001,
+          "sd": 0.0017320508075688787
+        },
+        "recall@1000": {
+          "mean": 0.25103448275862067,
+          "sd": 0.004778071193293458
+        }
+      }
+    },
+    "B": {
+      "all": {
+        "pr_auc": {
+          "mean": 0.27590656310883316,
+          "sd": 0.00024857607566181804
+        },
+        "base_rate": {
+          "mean": 0.0010729924890525767,
+          "sd": 0.0
+        },
+        "f1": {
+          "mean": 0.3310095828398563,
+          "sd": 0.0020624277193795177
+        },
+        "threshold": {
+          "mean": 0.055563005303866424,
+          "sd": 0.0033608079328875107
+        },
+        "precision@100": {
+          "mean": 0.7816666666666666,
+          "sd": 0.0028867513459481316
+        },
+        "recall@100": {
+          "mean": 0.15090090090090091,
+          "sd": 0.0005572879046231898
+        },
+        "precision@500": {
+          "mean": 0.3216666666666667,
+          "sd": 0.0032145502536643214
+        },
+        "recall@500": {
+          "mean": 0.3104890604890605,
+          "sd": 0.0031028477351972123
+        },
+        "precision@1000": {
+          "mean": 0.19883333333333333,
+          "sd": 0.0014433756729740656
+        },
+        "recall@1000": {
+          "mean": 0.3838481338481339,
+          "sd": 0.002786439523115949
+        }
+      },
+      "ach": {
+        "pr_auc": {
+          "mean": 0.3314149630527208,
+          "sd": 0.0007269187731349342
+        },
+        "base_rate": {
+          "mean": 0.007612693524933709,
+          "sd": 1.0622968402425924e-18
+        },
+        "f1": {
+          "mean": 0.3721668956325486,
+          "sd": 0.0012387526234184953
+        },
+        "threshold": {
+          "mean": 0.05721232475036952,
+          "sd": 0.005656919969814931
+        },
+        "precision@100": {
+          "mean": 0.8066666666666668,
+          "sd": 0.0028867513459481316
+        },
+        "recall@100": {
+          "mean": 0.18127340823970037,
+          "sd": 0.0006487081676288042
+        },
+        "precision@500": {
+          "mean": 0.3273333333333333,
+          "sd": 0.0020816659994661343
+        },
+        "recall@500": {
+          "mean": 0.36779026217228467,
+          "sd": 0.0023389505611979065
+        },
+        "precision@1000": {
+          "mean": 0.2026666666666667,
+          "sd": 0.001527525231651936
+        },
+        "recall@1000": {
+          "mean": 0.4554307116104869,
+          "sd": 0.003432640970004349
+        }
+      }
+    }
+  }
+}

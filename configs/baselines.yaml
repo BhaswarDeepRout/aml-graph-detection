@@ -4,6 +4,8 @@ rows: data/processed/development_rows.parquet
 tuning: reports/baselines_tuning.json
 report: reports/baselines_validation.md
 numbers: reports/baselines_validation.json
+# Run after the freeze. Not a baseline.
+extra_check: reports/baselines_extra_check.md
 
 # Trailing windows in hours. They end just before the payment's own minute.
 windows: [1, 24, 48]

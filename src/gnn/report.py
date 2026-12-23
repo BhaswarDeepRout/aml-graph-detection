@@ -142,6 +142,8 @@ def summary(checks: list, clear: dict, improving: bool, last: int) -> list[str]:
 def main() -> None:
     cfg, base = load_config("gnn"), load_config("baselines")
     frozen = json.loads((ROOT / base["numbers"]).read_text(encoding="utf-8"))
+    extra_path = (ROOT / base["extra_check"]).with_suffix(".json")
+    extra = json.loads(extra_path.read_text(encoding="utf-8"))["folds"]
     folds, ks = list(base["folds"]), base["alerts_per_day"]
     runs = load_runs(cfg, folds)
     epochs = {name: choose_epoch(by_fold) for name, by_fold in runs.items()}
@@ -247,9 +249,11 @@ def main() -> None:
     cells = [(f, v) for f in folds for v in VIEWS]
     quirk_lines = {
         "LightGBM + graph": {f: frozen["folds"][f][BASELINE] for f in folds},
-        "LightGBM + graph, without quirks": {
+        "LightGBM + graph, without quirk features, same-format counts kept": {
             f: frozen["folds"][f][BASELINE_NO_QUIRKS] for f in folds
         },
+        "LightGBM + graph, without quirk features or same-format counts "
+        "(extra check)": extra,
         TITLES["raw"]: results["raw"],
         TITLES["no_quirks"]: results["no_quirks"],
     }
@@ -273,6 +277,12 @@ def main() -> None:
         ),
         "## PR-AUC without the quirk features",
         "Retrained without " + ", ".join(f"`{q}`" for q in base["quirks"]) + ".",
+        "The frozen LightGBM without these features still has the same-format counts, "
+        "such as how many accounts the sender paid in this payment's format. So it "
+        "still learns something from the format, while the GINE without quirks sees "
+        "no format at all. The fair comparison is the [extra check]"
+        "(baselines_extra_check.md), which drops those counts too. It was run after "
+        "the baselines were frozen and is not one of them.",
         table(
             ["Model", *(f"{f}, {VIEWS[v]}" for f, v in cells)],
             [

@@ -84,10 +84,13 @@ The goal covers the four patterns marked with *. Noise is about two standard err
 
 Retrained without `payment_format`, `payment_currency`, `receiving_currency`, `is_conversion`, `is_self_transfer`, `is_same_bank`, `hour`.
 
+The frozen LightGBM without these features still has the same-format counts, such as how many accounts the sender paid in this payment's format. So it still learns something from the format, while the GINE without quirks sees no format at all. The fair comparison is the [extra check](baselines_extra_check.md), which drops those counts too. It was run after the baselines were frozen and is not one of them.
+
 | Model | A, all payments | A, ACH only | B, all payments | B, ACH only |
 | --- | ---: | ---: | ---: | ---: |
 | LightGBM + graph | 0.375 ± 0.002 | 0.412 ± 0.003 | 0.551 ± 0.002 | 0.639 ± 0.002 |
-| LightGBM + graph, without quirks | 0.151 ± 0.002 | 0.172 ± 0.003 | 0.310 ± 0.003 | 0.369 ± 0.004 |
+| LightGBM + graph, without quirk features, same-format counts kept | 0.151 ± 0.002 | 0.172 ± 0.003 | 0.310 ± 0.003 | 0.369 ± 0.004 |
+| LightGBM + graph, without quirk features or same-format counts (extra check) | 0.130 ± 0.002 | 0.151 ± 0.002 | 0.276 ± 0.000 | 0.331 ± 0.001 |
 | Plain GINE | 0.156 ± 0.027 | 0.173 ± 0.030 | 0.386 ± 0.004 | 0.449 ± 0.005 |
 | Plain GINE without quirks | 0.017 ± 0.005 | 0.032 ± 0.006 | 0.062 ± 0.015 | 0.117 ± 0.026 |
 

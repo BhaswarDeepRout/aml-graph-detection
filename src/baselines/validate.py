@@ -20,6 +20,7 @@ from src.baselines.report import write_report
 from src.baselines.rules import flag_ach
 from src.config import ROOT, load_config
 from src.evaluation.metrics import evaluate, f1_at
+from src.evaluation.patterns import pattern_recall
 from src.features.build import feature_names
 
 
@@ -84,24 +85,6 @@ def importance(model, X, rows, seed: int) -> pd.DataFrame:
             losses[name] = base - score(shuffled)
         result[view] = losses
     return pd.DataFrame(result).sort_values("ach", ascending=False)
-
-
-def pattern_recall(rows: pd.DataFrame, scores: list[np.ndarray], k: int) -> dict:
-    """Share of each pattern found in the top k payments per day, over seeds."""
-    laundering = rows["is_laundering"] == 1
-    is_ach = rows["payment_format"] == "ACH"
-    group = rows["pattern"].fillna("none, other formats").astype(object)
-    group[rows["pattern"].isna() & is_ach] = "none, ACH"
-    day = rows["timestamp"].dt.normalize()
-    found = pd.concat(
-        [
-            pd.Series(s, index=rows.index).groupby(day).rank(ascending=False) <= k
-            for s in scores
-        ],
-        axis=1,
-    ).mean(axis=1)
-    table = found[laundering].groupby(group[laundering]).agg(["mean", "size"])
-    return {name: [float(r["mean"]), int(r["size"])] for name, r in table.iterrows()}
 
 
 def quirk_evidence(X: pd.DataFrame, y: np.ndarray) -> dict:

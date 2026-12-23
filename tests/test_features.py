@@ -1,57 +1,18 @@
 """Prove that features use only the payment itself and strictly earlier minutes."""
 
-import numpy as np
 import pandas as pd
 import pytest
 
 from src.features.build import build_features, feature_names
+from tests.helpers import RATES, make_payments, rename_ids, scramble
 
 WINDOWS = [1, 24, 48]
-RATES = pd.Series({"US Dollar": 1.0, "Euro": 0.8})
-
-
-def make_payments(n: int = 600, seed: int = 0) -> pd.DataFrame:
-    """Random payments with few accounts and minutes, so repeats and ties are common."""
-    rng = np.random.default_rng(seed)
-    minutes = np.sort(rng.integers(0, 4 * 24 * 6, n)) * 10
-    bank, account = rng.integers(0, 3, (2, n)), rng.integers(0, 4, (2, n))
-    currency = rng.choice(["US Dollar", "Euro"], n)
-    df = pd.DataFrame(
-        {
-            "timestamp": pd.Timestamp("2022-09-01") + pd.to_timedelta(minutes, "min"),
-            "from_bank": bank[0].astype(str),
-            "to_bank": bank[1].astype(str),
-            "from_account": account[0].astype(str),
-            "to_account": account[1].astype(str),
-            "amount_paid": rng.integers(1, 100_000, n) / 100,
-            "payment_currency": currency,
-            "receiving_currency": currency,
-            "payment_format": rng.choice(["ACH", "Cheque", "Wire"], n),
-            "is_laundering": rng.integers(0, 2, n),
-        }
-    )
-    return add_keys(df)
-
-
-def add_keys(df: pd.DataFrame) -> pd.DataFrame:
-    return df.assign(
-        sender=df["from_bank"] + "_" + df["from_account"],
-        receiver=df["to_bank"] + "_" + df["to_account"],
-    )
 
 
 def features(df: pd.DataFrame) -> pd.DataFrame:
     result = build_features(df, RATES, WINDOWS)
     # Compare categories as text, as the list of known categories may differ.
     return result.astype({c: str for c in result.select_dtypes("category")})
-
-
-def scramble(df: pd.DataFrame, rows: pd.Series, seed: int = 9) -> pd.DataFrame:
-    """Replace everything except the timestamp on the chosen rows."""
-    other = make_payments(len(df), seed).drop(columns="timestamp")
-    changed = df.copy()
-    changed.loc[rows, other.columns] = other.loc[rows]
-    return changed
 
 
 def slow_features(df: pd.DataFrame, i: int, hours: int) -> dict:
@@ -146,13 +107,8 @@ def test_labels_are_not_used():
 def test_ids_are_not_used():
     """Renaming every bank and account must leave all features unchanged."""
     df = make_payments()
-    renamed = df.copy()
-    for column in ("from_bank", "to_bank"):
-        renamed[column] = df[column].map({"0": "77", "1": "5", "2": "901"})
-    for column in ("from_account", "to_account"):
-        renamed[column] = df[column].map({"0": "Z", "1": "Q", "2": "M", "3": "A"})
     pd.testing.assert_frame_equal(
-        features(df), features(add_keys(renamed)), check_exact=True
+        features(df), features(rename_ids(df)), check_exact=True
     )
 
 

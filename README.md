@@ -4,7 +4,7 @@ Detecting money-laundering patterns in bank transaction networks with graph mach
 
 Laundering rarely looks suspicious one transaction at a time. It shows up in the *shape* of the money flow: fan-outs, fan-ins, cycles and layered chains across accounts. This project tests how much a graph model adds over strong tabular baselines, and turns the scores into alerts a human investigator can review.
 
-**Status:** data audit ([report](reports/data_audit.md)) and baselines on validation days ([report](reports/baselines_validation.md)) done. The test days have not been scored yet.
+**Status:** data audit ([report](reports/data_audit.md)) and baselines on validation days ([report](reports/baselines_validation.md)) done and frozen (tag `baselines-v1`). A plain graph neural network is ready to train ([goal](reports/gnn_goal.md)). The test days have not been scored yet.
 
 ## Plan
 
@@ -27,6 +27,14 @@ python -m src.data.audit           # rebuilds reports/data_audit.md
 python -m src.features.make        # builds features for the training and validation days
 python -m src.baselines.tune       # slow: tries every setting on both time folds
 python -m src.baselines.validate   # rebuilds reports/baselines_validation.md
+```
+
+The graph neural network needs `requirements-gnn.txt` and an NVIDIA GPU for full training. [notebooks/kaggle_plain_gine.ipynb](notebooks/kaggle_plain_gine.ipynb) runs it on a free Kaggle GPU. On a laptop, this checks that the code works, on a small sample:
+
+```bash
+pip install -r requirements-gnn.txt
+python -m src.gnn.make
+python -m src.gnn.train --smoke
 ```
 
 | File | Contents |

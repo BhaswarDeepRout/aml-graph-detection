@@ -9,6 +9,7 @@ from src.baselines.rules import flag_ach, flag_ach_same_currency, rule_metrics
 from src.data.currency import fit_usd_rates, to_usd
 from src.data.load import (
     add_account_keys,
+    drop_test_days,
     keep_main_period,
     read_transactions,
     sort_without_file_order,
@@ -59,6 +60,12 @@ def test_split_changes_at_midnight(raw):
     main = keep_main_period(raw, CFG)
     parts = assign_split(main["timestamp"], CFG).tolist()
     assert parts == ["train", "train", "train", "val", "test", "test"]
+
+
+def test_development_data_has_no_test_days(raw):
+    development = drop_test_days(keep_main_period(raw, CFG), CFG)
+    assert development["timestamp"].max() == pd.Timestamp("2022-09-07 00:00")
+    assert "test" not in assign_split(development["timestamp"], CFG).tolist()
 
 
 def test_sort_is_by_time_and_removes_file_order():

@@ -64,3 +64,14 @@ def load_transactions(cfg: dict, root: Path) -> pd.DataFrame:
     df = read_transactions(root / cfg["paths"]["transactions"])
     df = add_account_keys(keep_main_period(df, cfg))
     return sort_without_file_order(df, cfg["seed"])
+
+
+def load_development(cfg: dict, root: Path) -> pd.DataFrame:
+    """Training and validation days only. Use this for every modelling choice."""
+    df = load_transactions(cfg, root)
+    return drop_test_days(df, cfg)
+
+
+def drop_test_days(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+    test_start = pd.Timestamp(cfg["split"]["val_end"]) + pd.Timedelta(days=1)
+    return df[df["timestamp"] < test_start].reset_index(drop=True)

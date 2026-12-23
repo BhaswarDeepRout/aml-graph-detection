@@ -10,10 +10,12 @@ import numpy as np
 
 from src.baselines.report import VIEWS, show, table
 from src.config import ROOT, load_config
+from src.gnn.curves import best_epochs, draw_curves, still_improving
 
 BASELINE = "LightGBM, tabular + graph"
 BASELINE_NO_QUIRKS = "Graph without quirks"
 TABULAR = "Tabular, 1 Sep as history"
+FIGURE = "figures/gnn_plain_curves.png"
 TARGETS = ["stack", "cycle", "bipartite", "random"]
 TITLES = {
     "raw": "Plain GINE",
@@ -87,8 +89,54 @@ def verdict(new: dict, old: dict) -> str:
     return "better" if gap > 0 else "worse"
 
 
+def goal_one(new: dict, old: dict) -> list[list]:
+    """The checks of goal 1 in gnn_goal.md: [where, metric, new, old, result, met]."""
+    checks = []
+    for fold in new:
+        for view, title in VIEWS.items():
+            for metric in ("pr_auc", "recall@500", "recall@1000"):
+                a, b = new[fold][view][metric], old[fold][view][metric]
+                result = verdict(a, b)
+                checks.append([f"{fold}, {title}", metric, a, b, result])
+                checks[-1].append(result == "better")
+    for view, title in VIEWS.items():  # on fold B, precision@100 only has to hold
+        a, b = new["B"][view]["precision@100"], old["B"][view]["precision@100"]
+        result = verdict(a, b)
+        checks.append([f"B, {title}", "precision@100 (has to hold)", a, b, result])
+        checks[-1].append(result != "worse")
+    return checks
+
+
+def goal_two(new: dict, old: float, cases: int) -> tuple[float, float, str]:
+    """Gap in recall, two standard errors for this many cases, and the result."""
+    gap, noise = new["mean"] - old, 2 * math.sqrt(old * (1 - old) / cases)
+    if abs(gap) <= noise:
+        return gap, noise, "no clear difference"
+    return gap, noise, "better" if gap > 0 else "worse"
+
+
 def percent(m: dict) -> str:
     return f"{m['mean']:.1%} ± {m['sd']:.1%}"
+
+
+def summary(checks: list, clear: dict, improving: bool, last: int) -> list[str]:
+    """The verdict on both goals, and whether the result can be called final."""
+    met = sum(check[-1] for check in checks)
+    higher = sum(clear[p][0] for p in TARGETS)
+    clearly = sum(clear[p][1] == "better" for p in TARGETS)
+    lines = [
+        f"- **Goal 1: {'met' if met == len(checks) else 'not met'}** "
+        f"({met} of {len(checks)} checks).",
+        f"- **Goal 2: {'met' if clearly == len(TARGETS) else 'not met'}** "
+        f"(recall is higher on {higher} of {len(TARGETS)} patterns, clearly on "
+        f"{clearly}; the four together: {clear['the four * together'][1]}).",
+    ]
+    if improving:
+        lines.append(
+            "- **Not a final result: the model was still improving.** Most Plain GINE "
+            f"runs were best in epoch {last - 1} or {last}. Longer training may help."
+        )
+    return ["## Result", "\n".join(lines)]
 
 
 def main() -> None:
@@ -139,51 +187,63 @@ def main() -> None:
                 rows.append([*row, show(m["f1"])])
         parts += [f"## Fold {fold}", table([*header, "Best F1"], rows)]
 
-    goal_rows = []
-    for fold in folds:
-        for view, title in VIEWS.items():
-            for metric in ("pr_auc", "recall@500", "recall@1000", "precision@100"):
-                new = results["raw"][fold][view][metric]
-                old = frozen["folds"][fold][BASELINE][view][metric]
-                where = f"{fold}, {title}"
-                goal_rows.append(
-                    [where, metric, show(new), show(old), verdict(new, old)]
-                )
+    boosted = {fold: frozen["folds"][fold][BASELINE] for fold in folds}
+    checks = goal_one(results["raw"], boosted)
     parts += [
         "## Goal 1: beat LightGBM + graph by more than the seed spread",
+        "Better or worse means the gap is larger than the two spreads added together.",
         table(
-            ["Fold and view", "Metric", "Plain GINE", "LightGBM + graph", "Result"],
-            goal_rows,
+            ["Fold and view", "Metric", "Plain GINE", "LightGBM + graph", "Result"]
+            + ["Goal met"],
+            [
+                [where, metric, show(new), show(old), result, "yes" if met else "no"]
+                for where, metric, new, old, result, met in checks
+            ],
         ),
     ]
 
     old_patterns = frozen["patterns"][BASELINE]
     gine, control = results["raw"]["B"], results["no_messages"]["B"]
 
-    def pattern_row(name, cases, old, without, new):
-        noise = 2 * math.sqrt(old * (1 - old) / cases)
-        cells = [f"{cases:,}", f"{old:.1%}", f"{without:.1%}", percent(new)]
-        return [name, *cells, f"{noise:.1%}"]
-
-    pattern_rows = [
-        pattern_row(
-            p + ("*" if p in TARGETS else ""),
-            new["cases"],
-            old_patterns[p][0],
-            control["patterns"][p]["mean"],
-            new,
+    pattern_rows, clear = [], {}
+    groups = {p: (new, old_patterns[p][0]) for p, new in gine["patterns"].items()}
+    all_four = gine["targets"] | {"cases": sum(old_patterns[p][1] for p in TARGETS)}
+    groups["the four * together"] = (all_four, together(old_patterns))
+    for name, (new, old) in groups.items():
+        gap, noise, result = goal_two(new, old, new["cases"])
+        clear[name] = (gap > 0, result)
+        without = control["patterns"].get(name, control["targets"])["mean"]
+        pattern_rows.append(
+            [
+                name + ("*" if name in TARGETS else ""),
+                f"{new['cases']:,}",
+                f"{old:.1%}",
+                percent(new),
+                f"{gap * 100:+.1f}",
+                f"{noise * 100:.1f}",
+                result,
+                f"{without:.1%}",
+            ]
         )
-        for p, new in gine["patterns"].items()
+    message_rows = []
+    for fold in folds:
+        for view, title in VIEWS.items():
+            for metric in ("pr_auc", "recall@500", "recall@1000"):
+                new = results["raw"][fold][view][metric]
+                without = results["no_messages"][fold][view][metric]
+                gap = f"{new['mean'] - without['mean']:+.3f}"
+                message_rows.append(
+                    [f"{fold}, {title}", metric, show(new), show(without), gap]
+                    + [verdict(new, without)]
+                )
+    seeds, last = cfg["training"]["seeds"], cfg["training"]["epochs"]
+    improving = {name: still_improving(by_fold) for name, by_fold in runs.items()}
+    best = {name: best_epochs(by_fold) for name, by_fold in runs.items()}
+    best_rows = [
+        [TITLES[name], *(str(e) for f in folds for e in best[name][f])]
+        + [str(epochs[name][0]), "yes" if improving[name] else "no"]
+        for name in runs
     ]
-    pattern_rows.append(
-        pattern_row(
-            "the four * together",
-            sum(old_patterns[p][1] for p in TARGETS),
-            together(old_patterns),
-            control["targets"]["mean"],
-            gine["targets"],
-        )
-    )
     cells = [(f, v) for f in folds for v in VIEWS]
     quirk_lines = {
         "LightGBM + graph": {f: frozen["folds"][f][BASELINE] for f in folds},
@@ -196,15 +256,18 @@ def main() -> None:
     parts += [
         f"## Goal 2: recall by pattern, top {base['pattern_alerts']} per day, fold B",
         "The goal covers the four patterns marked with *. Noise is about two standard "
-        "errors for a group of that size, so smaller gaps prove little.",
+        "errors for a group of that size, so smaller gaps prove little. Gap and noise "
+        "are in percentage points.",
         table(
             [
                 "Pattern",
                 "Cases",
                 "LightGBM + graph",
-                "No messages",
                 "Plain GINE",
+                "Gap",
                 "Noise",
+                "Result",
+                "No messages",
             ],
             pattern_rows,
         ),
@@ -217,23 +280,45 @@ def main() -> None:
                 for name, source in quirk_lines.items()
             ],
         ),
-        "## Training length",
-        "Mean PR-AUC on all payments over both folds and all seeds, after each epoch. "
-        "If the best epoch is the last one, the model may need longer training.",
+        "## What the messages add",
+        "Plain GINE against the same network without messages.",
         table(
+            ["Fold and view", "Metric", "Plain GINE", "No messages", "Gap", "Result"],
+            message_rows,
+        ),
+        "## Learning curves",
+        f"![Learning curves]({FIGURE})",
+        "Line: mean over the seeds. Band: lowest to highest seed.",
+        "## Best epoch of each run",
+        "By PR-AUC on all payments. This only checks the training length. The results "
+        "above use one epoch for both folds, as the goal requires.",
+        table(
+            ["Model", *(f"{f}, seed {s}" for f in folds for s in seeds)]
+            + ["Used for results", "Still improving"],
+            best_rows,
+        ),
+        "Still improving: more than half of the runs were best in one of the last two "
+        f"epochs ({last - 1} or {last}).",
+        "Mean PR-AUC on all payments over both folds and all seeds, after each epoch:",
+        table(
+            ["Model", *(str(i + 1) for i in range(last))],
             [
-                "Model",
-                "Chosen epoch",
-                *(str(i + 1) for i in range(cfg["training"]["epochs"])),
-            ],
-            [
-                [TITLES[name], str(best), *(f"{x:.3f}" for x in curve)]
-                for name, (best, curve) in epochs.items()
+                [TITLES[name], *(f"{x:.3f}" for x in curve)]
+                for name, (_, curve) in epochs.items()
             ],
         ),
     ]
+    parts[3:3] = summary(checks, clear, improving["raw"], last)
+    draw_curves(
+        runs,
+        TITLES,
+        {f: boosted[f]["all"]["pr_auc"]["mean"] for f in folds},
+        ROOT / "reports" / FIGURE,
+    )
     (ROOT / cfg["report"]).write_text("\n\n".join(parts) + "\n", encoding="utf-8")
     numbers = {
+        "best_epoch": best,
+        "still_improving": improving,
         "chosen_epoch": {name: e[0] for name, e in epochs.items()},
         "curves": {name: e[1] for name, e in epochs.items()},
         "settings": example["settings"],

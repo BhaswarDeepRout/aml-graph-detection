@@ -119,11 +119,15 @@ def train_one(graph, history, sizes, rows, train, val, variant, seed, cfg, base)
     return epochs
 
 
-def longest_run(out: Path, fold: str) -> float:
-    """Seconds taken by the slowest finished run on this fold, 0 if there is none."""
+def longest_run(out: Path, variant: str, fold: str) -> float:
+    """Seconds taken by the slowest finished run of this variant on this fold.
+
+    If it has none yet, the slowest run of any variant on this fold, or else 0.
+    """
     runs = [json.loads(p.read_text(encoding="utf-8")) for p in out.glob("*.json")]
-    times = [sum(e["seconds"] for e in r["epochs"]) for r in runs if r["fold"] == fold]
-    return max(times, default=0.0)
+    runs = [r for r in runs if r["fold"] == fold]
+    runs = [r for r in runs if r["variant"] == variant] or runs
+    return max((sum(e["seconds"] for e in r["epochs"]) for r in runs), default=0.0)
 
 
 def main() -> None:
@@ -170,7 +174,7 @@ def main() -> None:
                 raise SystemExit(f"{path} used other settings. Move it away first.")
             print(f"[{number}/{len(todo)}] {path.stem}: already done")
             continue
-        if args.until and time.time() + longest_run(out, fold) > args.until:
+        if args.until and time.time() + longest_run(out, name, fold) > args.until:
             # Stop, rather than look for a shorter run: the next session goes on here.
             print(f"[{number}/{len(todo)}] {path.stem}: left for a later session")
             break

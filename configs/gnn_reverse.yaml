@@ -34,7 +34,7 @@ kaggle:
   # A session starts no run that should not finish by then. Kaggle stops it at 12.
   session_hours: 9
   # What each GPU trains.
-  jobs: [[reverse, raw], [reverse_ego]]
+  jobs: [[raw, reverse], [reverse_ego]]
 
 # Laptop check only. Scores from it are not comparable with any other result.
 smoke:

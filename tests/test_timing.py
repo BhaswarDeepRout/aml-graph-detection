@@ -1,6 +1,9 @@
+import json
+
 import pytest
 
 from src.gnn.timing import run_hours, split_sessions
+from src.gnn.train import longest_run
 
 
 def test_run_hours_scales_with_payments():
@@ -16,3 +19,13 @@ def test_runs_are_never_split_between_sessions():
     assert split_sessions([2, 2, 2], budget=8) == [6]
     with pytest.raises(SystemExit):
         split_sessions([9], budget=8)
+
+
+def test_longest_run_prefers_the_same_variant(tmp_path):
+    for variant, fold, seconds in [("raw", "A", 1), ("raw", "B", 2), ("slow", "B", 9)]:
+        run = {"variant": variant, "fold": fold, "epochs": [{"seconds": seconds}] * 2}
+        (tmp_path / f"{variant}_{fold}.json").write_text(json.dumps(run))
+    assert longest_run(tmp_path, "raw", "B") == 4
+    assert longest_run(tmp_path, "slow", "A") == 2  # none yet: slowest on the fold
+    assert longest_run(tmp_path, "new", "B") == 18
+    assert longest_run(tmp_path, "raw", "C") == 0

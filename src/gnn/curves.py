@@ -56,12 +56,13 @@ def draw_curves(runs: dict, titles: dict, baseline: dict, path) -> None:
             ax.grid(axis="y", color="#eeeeee", lw=1)
             ax.set_axisbelow(True)
             ax.tick_params(length=0, colors=MUTED)
-        row[0].set_ylim(bottom=0)  # after both folds, which share this axis
     numbers = ", ".join(f"{x:.3f} on {fold}" for fold, x in baseline.items())
     label = f"LightGBM + graph ({numbers})"
     for fold, ax in zip(folds, axes[0], strict=True):
         dashes = (0, (4, 3))
         ax.axhline(baseline[fold], color=MUTED, lw=1.5, ls=dashes, label=label)
+    for row in axes:  # last, so the limits fit both folds and the dashed line
+        row[0].set_ylim(bottom=0)
     for ax in axes[1]:
         ax.set_xlabel("Epoch", color=MUTED)
         ax.set_xticks(epochs[::2])

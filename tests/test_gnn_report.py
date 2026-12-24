@@ -3,6 +3,7 @@ import pytest
 from src.gnn.curves import best_epochs, still_improving
 from src.gnn.first_look import decide
 from src.gnn.report import goal_one, goal_two
+from src.gnn.reverse_report import pick
 
 
 def run(*pr_auc):
@@ -45,3 +46,7 @@ def test_rule_for_more_gpu_time():
     assert decide({"raw": 0.3, "reverse": 0.4, "reverse_ego": 0.4}) == (True, True)
     assert decide({"raw": 0.4, "reverse": 0.4, "reverse_ego": 0.5}) == (False, True)
     assert decide({"raw": 0.3, "reverse": 0.4, "reverse_ego": 0.39}) == (True, False)
+
+
+def test_pick_is_the_best_mean_pr_auc():
+    assert pick({"raw": [0.1, 0.3, 0.2], "reverse": [0.2, 0.25, 0.4]}) == "reverse"

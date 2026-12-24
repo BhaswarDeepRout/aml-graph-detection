@@ -4,6 +4,8 @@
 runs: data/processed/gnn_runs_reverse
 graph: data/processed/development_graph.pt
 first_look: reports/gnn_reverse_seed0.md
+report: reports/gnn_reverse.md
+numbers: reports/gnn_reverse.json
 
 # The same history limits as the plain runs.
 history_hours: 48

@@ -3,6 +3,7 @@
 Usage: python scripts/kaggle_run.py reverse timing   one epoch and a time estimate
        python scripts/kaggle_run.py reverse 1        first session of the full job
        python scripts/kaggle_run.py reverse 2        continues from session 1
+       python scripts/kaggle_run.py reverse retrain  three runs again, to keep weights
 
 Use `plain` instead of `reverse` for the plain GINE. The full jobs run a public tag of
 this repo. The `reverse` timing run carries your last commit inside the private
@@ -30,6 +31,7 @@ CARRIED = ["configs", "data", "src", "tests"]
 DATASET = "ealtman2019/ibm-transactions-for-anti-money-laundering-aml"
 ACCELERATOR = "NvidiaTeslaT4"  # Kaggle's name for GPU T4 x2
 FULL, TIMING = 'MODE = "full"', 'MODE = "timing"'
+RETRAIN = 'MODE = "retrain"'
 NO_CODE = 'CODE = ""'
 
 
@@ -64,10 +66,13 @@ def build(folder: Path, user: str, job: str, session: str) -> None:
         text = swap(text, FULL, TIMING)
         if job == "reverse":
             text = swap(text, NO_CODE, f'CODE = "{committed_code()}"')
+    elif session == "retrain":
+        text = swap(text, FULL, RETRAIN)
     (folder / name).write_text(text, encoding="utf-8")
 
     # A later session reads the results of the one before it.
-    earlier = [] if session in ("timing", "1") else [slug(title, str(int(session) - 1))]
+    later = session.isdigit() and int(session) > 1
+    earlier = [slug(title, str(int(session) - 1))] if later else []
     settings = {
         "id": f"{user}/{slug(title, session)}",
         "title": f"{title} {session}",
@@ -97,7 +102,8 @@ def signed_in_user() -> str:
 def main() -> None:
     job, session = sys.argv[1:] if len(sys.argv) == 3 else ("", "")
     numbered = session.isdigit() and int(session) > 0
-    if job not in JOBS or not (session == "timing" or numbered):
+    known = numbered or session == "timing" or (job, session) == ("reverse", "retrain")
+    if job not in JOBS or not known:
         raise SystemExit(__doc__)
     user = signed_in_user()
     with tempfile.TemporaryDirectory() as folder:

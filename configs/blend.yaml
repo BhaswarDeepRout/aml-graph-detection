@@ -1,0 +1,22 @@
+# Settings for the blend of LightGBM + graph and the GINE. The plan is in
+# reports/blend_plan.md and was committed before any blended score was computed.
+gine: reverse_ego
+epoch: 15
+# Share of the GINE in the blend. Chosen on fold A only.
+weights: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5]
+# Each blend uses the same seed for both models.
+seeds: [0, 1, 2]
+
+# The control blends LightGBM + graph with itself: these seeds, in equal parts.
+control_pairs: [[0, 1], [1, 2], [2, 0]]
+control_weight: 0.5
+
+runs: data/processed/gnn_runs_reverse
+# These runs were trained again, because the first time their weights were not kept.
+retrained_runs: data/processed/gnn_runs_reverse_retrained
+retrained: {A: [0, 1], B: [0]}
+
+lightgbm_scores: data/processed/blend_lightgbm
+choice: reports/blend_choice.json
+report: reports/blend.md
+numbers: reports/blend.json

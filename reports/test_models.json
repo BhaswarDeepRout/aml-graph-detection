@@ -1,0 +1,12 @@
+{
+  "LightGBM + graph, seed 0": "2458cacc2be6659e0d864eea8f9cddd1f5b11835b1afc754e0454973c98a6dd4",
+  "LightGBM + graph, seed 1": "3121be14bc5a36bec65680b2b6f7ddf01e89cf836027929a6c815ea6d1d61288",
+  "LightGBM + graph, seed 2": "987b5a52d31977d4c10209157b2eb1dbc091fdf17be8dd6a223c8087784dc82b",
+  "LightGBM, tabular, seed 0": "b83d2e29abaf126f0a5bd25946030dc2e9cecdedb722ce65eee8339bec939a7f",
+  "LightGBM, tabular, seed 1": "a2d925202ed3bcf268158274b03dffaafbd4692445db27dd4b378b3703d4ace8",
+  "LightGBM, tabular, seed 2": "46cc31064c74a4115cec6d10173346021039ff28dfeb75a458da2d3ddc0cf3a6",
+  "Logistic regression": "b7bb7c3c24a4471121c8bf25ae97034598a8ac6cabe01f5e572cc914559fab69",
+  "GINE (reverse + ego), seed 0": "5a1d90e8fe66d0bd9f55433597cde396766017b3c414d45bad77bc5852a89dcd",
+  "GINE (reverse + ego), seed 1": "e3b88a72beabc97011a48d854fc70360c3b015de9233004c83652e994f403b8a",
+  "GINE (reverse + ego), seed 2": "cdaa5cb0f8984d4081b9405d0407308cd162035b140588d1fe3fb1a15de9d648"
+}

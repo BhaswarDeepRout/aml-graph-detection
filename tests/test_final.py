@@ -10,7 +10,7 @@ from src.config import load_config
 from src.evaluation.metrics import evaluate
 from src.features.build import build_features
 from src.final import run_once, score
-from src.final.bootstrap import Ranked, gaps, measure
+from src.final.bootstrap import Ranked, gaps, measure, scopes_of
 from src.final.feature_check import same_features, same_messages
 from src.final.models import BLEND, FINAL
 from src.final.results import MAIN, SINGLE, beats_all, blend_answer
@@ -165,19 +165,19 @@ def scored_payments(n=3000, seed=0, ties=False):
 
 
 def measured(df, weight):
-    label, value = df["is_laundering"].to_numpy(float), df["score"].to_numpy()
-    day = df["timestamp"].dt.strftime("%Y-%m-%d").to_numpy()
-    days = {d: np.flatnonzero(day == d) for d in np.unique(day)}
-    ranked = {"both": Ranked(label, value)}
-    ranked |= {d: Ranked(label[r], value[r]) for d, r in days.items()}
-    return measure(ranked, weight, days, label)
+    label, value = df["is_laundering"].to_numpy(), df["score"].to_numpy()
+    scopes = scopes_of(df)
+    ranked = {s: Ranked(label[rows], value[rows]) for s, rows in scopes.items()}
+    weights = {s: weight[rows] for s, rows in scopes.items()}
+    total = {s: (weights[s] * label[rows]).sum() for s, rows in scopes.items()}
+    return measure(ranked, weights, total)
 
 
 @pytest.mark.parametrize("ties", [False, True])
 def test_measures_agree_with_the_metrics_of_the_project(ties):
     df = scored_payments(ties=ties)
     known = evaluate(df, df["score"].to_numpy(), [100, 500])["all"]
-    ours = measured(df, np.ones(len(df)))
+    ours = measured(df, np.ones(len(df), dtype="uint8"))
     for name in ("pr_auc", "recall@500", "precision@100"):
         assert ours[f"both {name}"] == pytest.approx(known[name], abs=1e-12)
     day = df[df["timestamp"] == "2022-09-08"]

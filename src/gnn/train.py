@@ -8,6 +8,7 @@ Usage: python -m src.gnn.train                       every run
 
 A finished run is skipped, so an interrupted job can simply be started again.
 With --until, no run is started that is not expected to finish by then.
+The weights and validation scores of every epoch are kept too (see src/gnn/saved.py).
 """
 
 import argparse
@@ -24,8 +25,8 @@ from src.config import ROOT, load_config
 from src.evaluation.metrics import evaluate
 from src.evaluation.patterns import pattern_recall
 from src.gnn.data import PaymentGraph
-from src.gnn.model import PaymentGINE
 from src.gnn.sampler import History
+from src.gnn.saved import build_model, run_folder, save_epoch
 
 
 def between(rows: pd.DataFrame, days: list) -> np.ndarray:
@@ -48,21 +49,26 @@ def predict(model, graph, sample, payments, batch_size) -> np.ndarray:
     return torch.cat(scores).cpu().numpy()
 
 
-def train_one(graph, history, sizes, rows, train, val, variant, seed, cfg, base):
-    """Train one model. Returns the validation results after every epoch."""
+def train_one(
+    graph, history, sizes, rows, train, val, variant, seed, cfg, base, folder=None
+):
+    """Train one model. Returns the validation results after every epoch.
+
+    With `folder`, the weights and scores of every epoch are kept there.
+    """
     device = graph.minute.device
     settings, reverse = cfg["training"], variant.get("reverse", False)
     drop = base["quirks"] if variant["drop"] == "quirks" else variant["drop"]
+    options = cfg["model"] | {
+        "category_sizes": sizes,
+        "history_hours": cfg["history_hours"],
+        "layers": variant["layers"],
+        "drop": tuple(drop),
+        "reverse": reverse,
+        "ego": variant.get("ego", False),
+    }
     torch.manual_seed(seed)
-    model = PaymentGINE(
-        sizes,
-        cfg["history_hours"],
-        layers=variant["layers"],
-        drop=tuple(drop),
-        reverse=reverse,
-        ego=variant.get("ego", False),
-        **cfg["model"],
-    ).to(device)
+    model = build_model(options).to(device)
     # The control has no layers, so it needs no neighbours.
     limits = cfg["neighbours"][: variant["layers"]]
 
@@ -110,6 +116,8 @@ def train_one(graph, history, sizes, rows, train, val, variant, seed, cfg, base)
             "seconds": time.time() - start,
         }
         epochs.append(result)
+        if folder:
+            save_epoch(folder, epoch, model, options, val, scores)
         pr_auc = {v: round(m["pr_auc"], 4) for v, m in result["metrics"].items()}
         print(
             f"  epoch {epoch}: loss {result['loss']:.5f}, PR-AUC {pr_auc}, "
@@ -188,8 +196,9 @@ def main() -> None:
         variant = cfg["variants"][name]
         if device == "cuda":
             torch.cuda.reset_peak_memory_stats()
+        folder = run_folder(out, path.stem)
         epochs = train_one(
-            graph, history, sizes, rows, train, val, variant, seed, cfg, base
+            graph, history, sizes, rows, train, val, variant, seed, cfg, base, folder
         )
         result = {
             "variant": name,

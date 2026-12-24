@@ -85,16 +85,21 @@ def build(folder: Path, user: str, job: str, session: str) -> None:
     path.write_text(json.dumps(settings, indent=2), encoding="utf-8")
 
 
-def main() -> None:
-    job, session = sys.argv[1:] if len(sys.argv) == 3 else ("", "")
-    numbered = session.isdigit() and int(session) > 0
-    if job not in JOBS or not (session == "timing" or numbered):
-        raise SystemExit(__doc__)
+def signed_in_user() -> str:
     api = KaggleApi()
     api.authenticate()
     user = api.config_values.get("username")
     if not user:
         raise SystemExit("Not signed in. Run: kaggle auth login")
+    return user
+
+
+def main() -> None:
+    job, session = sys.argv[1:] if len(sys.argv) == 3 else ("", "")
+    numbered = session.isdigit() and int(session) > 0
+    if job not in JOBS or not (session == "timing" or numbered):
+        raise SystemExit(__doc__)
+    user = signed_in_user()
     with tempfile.TemporaryDirectory() as folder:
         build(Path(folder), user, job, session)
         push = ["kernels", "push", "-p", folder, "--accelerator", ACCELERATOR]

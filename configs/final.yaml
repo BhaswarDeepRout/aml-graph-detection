@@ -1,0 +1,23 @@
+# Settings for the one test on 9-10 September. The plan is reports/test_plan.md.
+# Models, days, seeds and K values come from baselines_frozen.yaml and blend.yaml.
+blend_weight: 0.2          # chosen on fold A, reports/blend_choice.json
+rehearsal_days: [2022-09-07, 2022-09-08]
+
+models: data/processed/final_models
+model_hashes: reports/test_models.json
+thresholds: reports/test_thresholds.json
+run_log: reports/test_runs.json
+
+bootstrap:
+  resamples: 1000
+  seed: 0
+  interval: 95
+
+test:
+  scores: data/processed/final_test
+  report: reports/test_results.md
+  numbers: reports/test_results.json
+rehearsal:
+  scores: data/processed/final_rehearsal
+  report: reports/test_rehearsal.md
+  numbers: reports/test_rehearsal.json

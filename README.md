@@ -18,6 +18,8 @@ Reverse messages let an account see the payments it sent, not only those it rece
 
 LightGBM and that earlier plain network lean on payment facts that look like simulator settings, such as the payment format. Without those facts, and with no payment-format information left, PR-AUC on 7-8 September falls to 0.062 for the network and to 0.276 for LightGBM with graph features. That last number is an [extra check](reports/baselines_extra_check.md), not a baseline. The frozen baseline report also has a version "without quirks" (0.310), but it still counts payments in the same format, so it is not free of format information.
 
+**Blending does not change the choice.** The last network and LightGBM with graph features were also [blended](reports/blend.md), by a [plan](reports/blend_plan.md) written beforehand. With the weight chosen on fold A, PR-AUC on fold B rises from 0.551 to 0.568, more than averaging two LightGBM models gives (0.553). But the blend fails 4 of 8 checks against LightGBM with graph features: recall at 1,000 alerts per day is not clearly better, and precision at 100 drops from 99.5% to 98.0%. So the final model stays LightGBM with graph features.
+
 What each step should improve was [written down](reports/gnn_reverse_expectations.md) before training, and the report tests it.
 
 The test days have not been scored yet.

@@ -6,6 +6,7 @@ from src.blend.blend import alerts, blend, control, gine_runs, overlap
 from src.blend.check import BLEND, CONTROL, LIGHTGBM, decide
 from src.blend.choose import best_weight
 from src.config import load_config
+from src.gnn.repeat_runs import repeat_spread
 
 
 def test_blend_is_a_weighted_average_of_log_odds():
@@ -74,3 +75,9 @@ def test_blend_has_to_beat_lightgbm_and_the_control(new, old, same, met):
     checks = decide({BLEND: new, LIGHTGBM: old, CONTROL: same})
     assert [sum(c[-1] for c in found) for found in checks.values()] == met
     assert all(len(found) == 8 for found in checks.values())
+
+
+def test_repeat_spread_is_the_standard_deviation_of_pairs():
+    pairs = [(0.25, 0.28), (0.26, 0.25)]
+    expected = np.sqrt(np.mean([np.var(pair, ddof=1) for pair in pairs]))
+    assert repeat_spread([b - a for a, b in pairs]) == pytest.approx(expected)

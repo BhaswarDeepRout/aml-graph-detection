@@ -2,7 +2,8 @@
 
 Every flagged or missed payment gets an arrow of its own, so the answer can be shown
 payment by payment. Other payments between the same two accounts share one thin arrow.
-Many layouts are tried. One is only used if no arrow touches another account.
+Many layouts are tried. One is only used if no arrow touches another account, or the
+number on another arrow.
 """
 
 import math
@@ -15,9 +16,11 @@ import numpy as np
 from src.cases.words import focus
 
 STEPS = np.linspace(0, 1, 41)[:, None]
-# How far an arrow may bend away from a straight line, straight first. In steps of
-# about two account sizes, so that arrows next to each other stay apart.
+# How far an arrow may bend away from a straight line, straight first. The step depends
+# on the size of accounts and numbers, so that arrows next to each other stay apart.
 BENDS = (0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5)
+# Where on its arrow a number may sit, the middle first.
+PLACES = (0.5, 0.42, 0.58, 0.35, 0.65, 0.28, 0.72)
 
 
 @dataclass(frozen=True)
@@ -29,6 +32,7 @@ class Size:
     head: float = 11.0  # length of an arrowhead
     gap: float = 34.0  # free space between two accounts
     clear: float = 4.0  # free space between an arrow and an account it passes
+    number: float = 0.0  # side of the square with a payment's number, 0 for none
 
 
 def arrows(case: dict) -> list[dict]:
@@ -70,6 +74,13 @@ def nearest(points, center) -> float:
 
 def place(nodes: list, lines: list, main: set, size: Size, seed: int) -> dict:
     """One layout, moved apart until no two accounts are too close."""
+    if len(nodes) == 2:
+        first, second = lines[0]["from"], lines[0]["to"]
+        middle, width = size.height / 2, size.width
+        return {
+            first: np.array([width * 0.2, middle]),
+            second: np.array([width * 0.8, middle]),
+        }
     graph = nx.Graph()
     graph.add_nodes_from(nodes)
     graph.add_edges_from((a["from"], a["to"]) for a in lines if a["from"] != a["to"])
@@ -132,7 +143,7 @@ def route(lines: list, spots: dict, main: set, size: Size):
             sign = 1 if a < b else -1
             options = []
             for bend in BENDS:
-                offset = bend * max(24, 1.8 * size.account)
+                offset = bend * max(24, 1.8 * size.account, 2.3 * size.number)
                 control = control_point(spots[a], spots[b], offset)
                 points = bezier(spots[a], control, spots[b])
                 options.append(((min(a, b), max(a, b), sign * bend), control, points))
@@ -170,14 +181,23 @@ def solve(case: dict, size: Size) -> dict:
         if best and best[0][0] == 0 and 3 * crossed >= best[0][1]:
             continue
         curves, touching, bending = route(lines, spots, main, size)
+        places = []
+        if size.number and not touching:
+            places, touching = number_spots(lines, curves, spots, main, size)
         score = (touching, 3 * crossed + bending)
         if best is None or score < best[0]:
-            best = (score, spots, curves)
+            best = (score, spots, curves, places)
         if seed >= 60 and best[0][0] == 0:
             break
     if best[0][0]:
-        raise SystemExit(f"{case['id']}: no layout without an arrow across an account")
-    return {"lines": lines, "spots": best[1], "curves": best[2], "main": main}
+        raise SystemExit(f"{case['id']}: no layout in which nothing touches")
+    return {
+        "lines": lines,
+        "spots": best[1],
+        "curves": best[2],
+        "numbers": best[3],
+        "main": main,
+    }
 
 
 def cut(a, control, b, start: float, end: float):
@@ -190,6 +210,39 @@ def cut(a, control, b, start: float, end: float):
     t, u = float(fine[first, 0]), float(fine[last, 0])
     middle = (1 - t) * (1 - u) * a + (t * (1 - u) + u * (1 - t)) * control + t * u * b
     return points[first], middle, points[last]
+
+
+def number_spots(lines: list, curves: list, spots: dict, main: set, size: Size):
+    """A place for each number, and how many are touched by something else."""
+    half, places, touched = size.number / 2, [], 0
+    # From the middle of the square to its corner, and a little air.
+    reach = half * math.sqrt(2) + 1.5
+    for i, line in enumerate(lines):
+        if line["kind"] == "context":
+            continue
+        best = None
+        for j, t in enumerate(PLACES):
+            here = curves[i]["points"][round(t * (len(STEPS) - 1))]
+            hits = sum(
+                nearest(c["points"], here) < reach
+                for k, c in enumerate(curves)
+                if k != i
+            )
+            hits += sum(np.hypot(*(here - p)) < 2 * reach for p in places)
+            # At its own two accounts, the arrowhead and some of the line stay visible.
+            room = {line["from"]: 7.0, line["to"]: size.head + 4}
+            if line["from"] == line["to"]:
+                room = {}
+            hits += sum(
+                np.hypot(*(here - spots[n]))
+                < (size.account if n in main else size.other) + reach + room.get(n, 0)
+                for n in spots
+            )
+            if best is None or (hits, j) < best[0]:
+                best = ((hits, j), here)
+        places.append(best[1])
+        touched += best[0][0]
+    return places, touched
 
 
 def spot(p) -> str:
@@ -214,7 +267,8 @@ def draw(
     """The graph as SVG text. Colours and movement come from the style sheet.
 
     With `labels`, each of the case's payments says whether it is labelled laundering.
-    The style sheet only uses that once a visitor has decided.
+    Once a visitor has decided, the style sheet draws the others as outlines: the line
+    gets wider and `core`, in the colour of the background, covers its middle.
     """
     found = solve(case, size)
     spots, main = found["spots"], found["main"]
@@ -236,18 +290,28 @@ def draw(
             start, middle, back = cut(*ends, begin, stop + length * 0.8)
             tip = cut(*ends, begin, stop)[2]
             path = f"M{spot(start)}Q{spot(middle)} {spot(back)}"
-        extra = ""
+        extra = core = badge = ""
         if strong:
             extra = f' style="--i:{own}"'
+            if found["numbers"]:
+                x, y = found["numbers"][own]
+                side = size.number
+                badge = (
+                    f'<rect class=badge x="{x - side / 2:.1f}" y="{y - side / 2:.1f}" '
+                    f'width="{side:g}" height="{side:g}"/>'
+                    f'<text class=count x="{x:.1f}" y="{y:.1f}" dy=".36em" '
+                    f'font-size="{side * 0.72:.1f}">{own + 1}</text>'
+                )
             own += 1
             if labels is not None:
+                core = f'<path class=core d="{path}"/>'
                 extra += f' data-label="{"yes" if line["id"] in labels else "no"}"'
         parts.append(
             (
                 strong,
                 f'<g class="arrow {line["kind"]}"{extra}>'
                 f'<path class=line{unit} d="{path}"/>'
-                f'<path class=head d="{head(tip, back, length)}"/></g>',
+                f'<path class=head d="{head(tip, back, length)}"/>{core}{badge}</g>',
             )
         )
     text = "".join(p for _, p in sorted(parts, key=lambda x: x[0]))

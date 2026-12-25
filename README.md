@@ -1,4 +1,9 @@
-# AML Graph Detection
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/BhaswarDeepRout/BhaswarDeepRout/main/assets/readme-aml-graph-detection-narrow-dark.svg">
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/BhaswarDeepRout/BhaswarDeepRout/main/assets/readme-aml-graph-detection-narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/BhaswarDeepRout/BhaswarDeepRout/main/assets/readme-aml-graph-detection-dark.svg">
+  <img src="https://raw.githubusercontent.com/BhaswarDeepRout/BhaswarDeepRout/main/assets/readme-aml-graph-detection-light.svg" width="100%" alt="AML Graph Detection: Finds money laundering by the shape of the money flow, testing graph neural networks against strong gradient-boosted baselines.">
+</picture>
 
 Detecting money-laundering patterns in bank transaction networks with graph machine learning.
 

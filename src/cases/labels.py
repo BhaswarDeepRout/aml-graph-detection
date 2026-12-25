@@ -3,7 +3,8 @@
 Usage: python -m src.cases.labels
 
 cases.json only counts labels. The site also marks which payments were labelled, once a
-visitor has decided. This file is separate, so cases.json stays as it was.
+visitor has decided, and draws all cases in rank order. Both are in files of their own,
+so cases.json stays as it was.
 """
 
 import json
@@ -87,6 +88,13 @@ def main() -> None:
         count = len(flagged & set(result["laundering"][case["id"]]))
         if count != case["outcome"]["laundering"]:
             raise SystemExit(f"{case['id']}: the labels do not match cases.json")
+    ranking = {
+        "note": data["note"],
+        "about": "One digit per case, highest rank first: 1 holds labelled laundering.",
+        "cases": "".join("1" if n else "0" for n in cases["laundering"]),
+    }
+    text = json.dumps(ranking, indent=1)
+    (folder / "ranking.json").write_text(text + "\n", encoding="utf-8")
     text = json.dumps(result, indent=1, ensure_ascii=False)
     (folder / "labels.json").write_text(text + "\n", encoding="utf-8")
     print(f"First {result['leading_cases_with_laundering']} cases all hold laundering")

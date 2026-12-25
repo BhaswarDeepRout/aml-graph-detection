@@ -13,6 +13,7 @@ const store = {
   },
 };
 const DONE = { escalate: "You escalated it.", dismiss: "You dismissed it." };
+const keyOf = (number) => `aml-demo-case-${number}`;
 
 function verdict(choice, laundering) {
   if (choice === "escalate") {
@@ -26,14 +27,14 @@ function verdict(choice, laundering) {
 }
 
 function setUpCase(page) {
-  const key = `aml-demo-case-${page.dataset.case}`;
+  const key = keyOf(page.dataset.case);
   const find = (name) => page.querySelector(name);
   const ask = find(".ask");
   const told = find(".told");
 
   function show(choice) {
     const known = choice in DONE;
-    // The graph fades the payments that are not labelled. See site.css.
+    // The graph turns payments that are not labelled into outlines. See site.css.
     page.classList.toggle("answered", known);
     page.querySelectorAll("[data-answer]").forEach((part) => { part.hidden = !known; });
     ask.hidden = known;
@@ -61,5 +62,23 @@ function setUpCase(page) {
   show(store.get(key) ?? "");
 }
 
+// Shows earlier choices in the list of cases, and how many are left.
+function markList(links) {
+  let decided = 0;
+  links.forEach((link) => {
+    const choice = store.get(keyOf(link.dataset.case));
+    if (!(choice in DONE)) return;
+    decided += 1;
+    const mark = document.createElement("span");
+    mark.className = "done";
+    mark.textContent = DONE[choice];
+    link.append(mark);
+  });
+  document.querySelector(".progress").textContent =
+    `You have decided ${decided} of ${links.length} cases.`;
+}
+
 const page = document.querySelector(".case");
 if (page) setUpCase(page);
+const links = document.querySelectorAll(".cards.cases [data-case]");
+if (links.length) markList(links);

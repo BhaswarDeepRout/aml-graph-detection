@@ -6,8 +6,9 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pytest
+from PIL import Image
 
-from src.cases import flow, pages, site, site_graph
+from src.cases import flow, pages, site
 from src.cases.check import ACCUSING
 from src.cases.words import focus, letters, reason, title
 from src.config import ROOT
@@ -16,7 +17,7 @@ DATA = json.loads((ROOT / "demo/data/cases.json").read_text(encoding="utf-8"))
 LABELS = json.loads((ROOT / "demo/data/labels.json").read_text(encoding="utf-8"))
 SHOWN = DATA["cases"] + DATA["missed"]
 RANKING = json.loads((ROOT / "demo/data/ranking.json").read_text(encoding="utf-8"))
-NEW_CSS = (site.DOCS / "site.css").read_text(encoding="utf-8")
+CSS = (site.DOCS / "site.css").read_text(encoding="utf-8")
 
 
 @pytest.fixture(scope="module")
@@ -86,17 +87,6 @@ def test_plain_reasons_keep_every_number():
             assert numbers(reason(saved, case)) == numbers(saved["text"]), saved["text"]
 
 
-def test_no_arrow_touches_the_letter_of_another_account():
-    for case in SHOWN:
-        found = site_graph.solve(case)
-        spots = found["spots"]
-        for (a, b), curve in found["curves"].items():
-            t = np.linspace(0, 1, 300)[:, None]
-            line = curve if a == b else site_graph.bezier(spots[a], curve, spots[b], t)
-            for other in found["main"] - {a, b}:
-                assert site_graph.distance(line, spots[other]) > site_graph.BIG
-
-
 def test_the_labels_match_the_counts_in_the_cases():
     for case in DATA["cases"]:
         marked = set(LABELS["laundering"][case["id"]])
@@ -155,29 +145,6 @@ def contrast(a: str, b: str) -> float:
     return (light + 0.05) / (dark + 0.05)
 
 
-def test_contrast_in_light_and_dark_mode():
-    css = (site.DOCS / "style.css").read_text(encoding="utf-8")
-    light, dark = [
-        dict(re.findall(r"--([\w-]+): (#\w{6});", block))
-        for block in re.findall(r":root \{(.*?)\}", css, re.S)
-    ]
-    assert light.keys() == dark.keys()
-    for mode in (light, dark):
-        for text in ("ink", "quiet", "link", "flag", "miss"):
-            for back in ("page", "card"):
-                assert contrast(mode[text], mode[back]) >= 4.5, (text, back)
-        assert contrast(mode["banner-ink"], mode["banner"]) >= 4.5
-        assert contrast(mode["button-ink"], mode["button"]) >= 4.5
-        # Lines and bars are not text, so they need less.
-        assert contrast(mode["faint"], mode["card"]) >= 3
-        assert contrast(mode["flag"], mode["track"]) >= 3
-        assert contrast(mode["miss"], mode["track"]) >= 3
-        assert contrast(mode["quiet"], mode["track"]) >= 3
-
-
-# The new look: src/cases/pages.py, flow.py and docs/site.css.
-
-
 def test_the_ranking_matches_the_totals():
     marks, o = RANKING["cases"], DATA["overview"]
     assert (len(marks), marks.count("0")) == (o["cases"], o["cases_false"])
@@ -185,41 +152,110 @@ def test_the_ranking_matches_the_totals():
 
 
 def touching(job) -> list:
-    """Arrows of one drawing that touch an account which is not their own."""
+    """Arrows of one drawing that touch another account, or another arrow's number."""
     case, size = job
     found, bad = flow.solve(case, size), []
-    for line, curve in zip(found["lines"], found["curves"], strict=True):
+    own = [i for i, line in enumerate(found["lines"]) if line["kind"] != "context"]
+    for i, (line, curve) in enumerate(
+        zip(found["lines"], found["curves"], strict=True)
+    ):
         for node, spot in found["spots"].items():
             if node not in (line["from"], line["to"]) and node in found["main"]:
                 if flow.nearest(curve["points"], spot) <= size.account:
                     bad.append((case["id"], line, node))
+        for k, number in zip(own, found["numbers"], strict=False):
+            far = np.abs(curve["points"] - number).max(axis=1)
+            if k != i and far.min() <= size.number / 2:
+                bad.append((case["id"], line, "number", k))
+            # A number never hides the head of its own arrow.
+            if k == i and line["from"] != line["to"]:
+                far = np.hypot(*(number - found["spots"][line["to"]]))
+                if far < size.account + size.number * 0.71 + size.head:
+                    bad.append((case["id"], line, "head"))
     return bad
 
 
-def test_no_arrow_of_the_new_graphs_touches_another_account():
+def test_no_arrow_touches_another_account_or_number():
     jobs = [(case, size) for case in SHOWN for size in pages.shapes(case)]
     jobs.append((max(SHOWN, key=lambda c: len(c["accounts"])), pages.HERO))
     with ProcessPoolExecutor(6) as pool:
         assert not [x for bad in pool.map(touching, jobs) for x in bad]
 
 
-def test_each_flagged_payment_has_its_own_arrow_with_its_own_label(built):
-    html = built[f"cases/{pages.NEW_CASE:02}.html"]
-    case = sorted(DATA["cases"], key=site.key_of)[pages.NEW_CASE - 1]
-    marked = set(LABELS["laundering"][case["id"]])
-    expected = ["yes" if p["id"] in marked else "no" for p in focus(case)]
-    for kind in ("wide", "narrow"):
-        svg = re.search(rf'<svg class="flow {kind}".*?</svg>', html, re.S)[0]
-        assert re.findall(r'data-label="(\w+)"', svg) == expected
-        assert svg.count('class="arrow flagged"') == len(expected)
+def graphs(html: str) -> list[str]:
+    found = re.findall(r'<svg class="flow (?:wide|narrow)".*?</svg>', html, re.S)
+    assert len(found) == 2
+    return found
 
 
-def test_the_case_page_has_the_right_order(built):
-    html = built[f"cases/{pages.NEW_CASE:02}.html"]
-    parts = ["<h1>", "<figure id=graph>", "Why the model flagged it"]
-    parts += ["<h2>Flagged payments", "<h2>Summary", 'class="bar ink"']
-    places = [html.index(part) for part in parts]
+def test_each_flagged_payment_has_its_own_arrow_label_and_number(built):
+    for i, case in enumerate(site.in_mixed_order(DATA["cases"]), 1):
+        marked, own = set(LABELS["laundering"][case["id"]]), focus(case)
+        expected = ["yes" if p["id"] in marked else "no" for p in own]
+        numbers = [str(k) for k in range(1, len(own) + 1)] if len(own) <= 9 else []
+        for svg in graphs(built[f"cases/{i:02}.html"]):
+            assert re.findall(r'data-label="(\w+)"', svg) == expected
+            assert svg.count('class="arrow flagged"') == len(own)
+            assert re.findall(r"class=count [^>]*>(\d+)<", svg) == numbers
+    for i, case in enumerate(DATA["missed"], 1):
+        for svg in graphs(built[f"missed/{i:02}.html"]):
+            assert svg.count('class="arrow missed"') == len(focus(case))
+            assert "data-label" not in svg and "flagged" not in svg
+
+
+def test_small_drawings_never_hint_at_the_answer(built):
+    small = re.findall(r'<svg class="flow small".*?</svg>', built["cases.html"], re.S)
+    assert len(small) == len(DATA["cases"])
+    for svg in small:
+        assert "data-label" not in svg
+        assert set(re.findall(r'class="arrow (\w+)"', svg)) == {"flagged"}
+
+
+def test_every_case_page_has_the_right_order(built):
+    for i in range(1, len(DATA["cases"]) + 1):
+        html = built[f"cases/{i:02}.html"]
+        parts = ["<h1>", "<figure id=graph>", "Why the model flagged it"]
+        parts += ["<h2>Flagged payments", "<h2>Summary", 'class="bar ink"']
+        places = [html.index(part) for part in parts]
+        assert places == sorted(places)
+        # Without JavaScript a link shows the answer.
+        assert re.search(r"<noscript>.*href=\"#answer\".*</noscript>", html, re.S)
+
+
+def test_the_test_result_comes_first_on_the_about_page(built):
+    text = built["about.html"]
+    parts = ["<b>0.470</b>", "<b>0.257</b>", "PR-AUC says", "98.2%", "test_plan.md"]
+    parts += ["test_results.md", "<h2>Limits</h2>"]
+    places = [text.index(part) for part in parts]
     assert places == sorted(places)
+
+
+def test_every_page_can_be_shared(built):
+    titles = set()
+    for name, html in built.items():
+        if not name.endswith(".html"):
+            continue
+        titles.add(re.search(r"<title>(.+?)</title>", html)[1])
+        for tag in ('name="description"', "og:title", "og:description", "og:image"):
+            assert re.search(rf'{tag}"? content="[^"]{{10,}}"', html), (name, tag)
+        assert f'content="{pages.SITE}preview.png"' in html
+        assert ">AML Graph Detection</a>" in html and "Built by" in html
+    assert len(titles) == 32
+    picture = Image.open(site.DOCS / "preview.png").convert("RGB")
+    blue = re.search(r"--blue: (#\w{6});", CSS)[1]
+    assert picture.size == (1200, 630)
+    assert "#{:02X}{:02X}{:02X}".format(*picture.getpixel((5, 5))) == blue
+
+
+def test_the_blue_is_set_in_one_place_and_the_old_files_are_gone():
+    assert CSS.count("#1B329C") == 1
+    for path in [*site.DOCS.rglob("*"), *(ROOT / "src").rglob("*.py")]:
+        if path.suffix in (".html", ".css", ".js", ".py"):
+            text = path.read_text(encoding="utf-8")
+            assert "2747D9" not in text.upper(), path
+            assert path.name == "site.css" or "1B329C" not in text.upper(), path
+    assert not (site.DOCS / "style.css").exists()
+    assert not (site.DOCS / "app.js").exists()
 
 
 def rules(css: str) -> list[tuple[str, str]]:
@@ -229,28 +265,35 @@ def rules(css: str) -> list[tuple[str, str]]:
 
 
 def test_amber_only_ever_means_a_flagged_payment():
-    for selector, text in rules(NEW_CSS):
+    for selector, text in rules(CSS):
         if "var(--amber)" in text:
-            assert re.search(r"flag|\.key\.faded", selector), selector
+            assert re.search(r"flag|\.key\.hollow", selector), selector
             assert not re.search(r"(?<![\w-])color: var\(--amber\)", text), selector
-    assert NEW_CSS.count("#F6B21B") == 1
+    assert CSS.count("#F6B21B") == 1
 
 
-def test_the_new_look_stays_plain():
+def test_the_look_stays_plain():
     for word in ("gradient", "shadow", "filter", "blur", "@import", "http"):
-        assert word not in NEW_CSS
+        assert word not in CSS
     # Movement only where nobody asked for less of it, and only once.
-    calm = re.search(r"no-preference\) \{(.*?)\n\}", NEW_CSS, re.S)[1]
-    assert NEW_CSS.count("animation:") == calm.count("animation:") == 2
-    assert "infinite" not in NEW_CSS
+    calm = re.search(r"no-preference\) \{(.*?)\n\}", CSS, re.S)[1]
+    assert CSS.count("animation:") == calm.count("animation:") == 2
+    assert "infinite" not in CSS
 
 
-def test_contrast_of_the_new_look_in_light_and_dark_mode():
+def test_contrast_in_light_and_dark_mode():
     light, dark = [
-        dict(re.findall(r"--([\w-]+): (#\w{6});", block))
-        for block in re.findall(r":root \{(.*?)\n\s*\}", NEW_CSS, re.S)
+        dict(re.findall(r"--([\w-]+): ([^;]+);", block))
+        for block in re.findall(r":root \{(.*?)\n\s*\}", CSS, re.S)
     ]
-    for mode in (light, light | dark):
+    # In dark mode, links and marks are a lighter blue than the bands.
+    assert light["link"] == light["bar"] == "var(--blue)"
+    assert dark["link"] != dark["bar"] != light["blue"]
+    for colours in (light, light | dark):
+        mode = {
+            name: colours["blue"] if value == "var(--blue)" else value
+            for name, value in colours.items()
+        }
         for back in ("page", "tint"):
             for text in ("text", "quiet", "link"):
                 assert contrast(mode[text], mode[back]) >= 4.5, (text, back)
@@ -260,5 +303,6 @@ def test_contrast_of_the_new_look_in_light_and_dark_mode():
         for back in ("blue", "ink"):
             assert contrast(mode["white"], mode[back]) >= 4.5
             assert contrast(mode["band-quiet"], mode[back]) >= 3
-        assert contrast(mode["amber"], mode["blue"]) >= 3
+        # Amber numbers on blue are text.
+        assert contrast(mode["amber"], mode["blue"]) >= 4.5
         assert contrast("#14171F", mode["amber"]) >= 4.5

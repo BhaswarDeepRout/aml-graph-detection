@@ -4,18 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Review alerts from a money laundering detector and see what it missed. Synthetic data only.">
-<title>Start | AML graph detection</title>
+<title>AML Graph Detection: would you flag these payments?</title>
+<meta name="description" content="A model checked 862,792 synthetic bank payments for money laundering. Review 20 cases, make the call, then see the answer.">
+<link rel="canonical" href="https://bhaswardeeprout.github.io/aml-graph-detection/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AML Graph Detection">
+<meta property="og:title" content="AML Graph Detection: would you flag these payments?">
+<meta property="og:description" content="A model checked 862,792 synthetic bank payments for money laundering. Review 20 cases, make the call, then see the answer.">
+<meta property="og:url" content="https://bhaswardeeprout.github.io/aml-graph-detection/">
+<meta property="og:image" content="https://bhaswardeeprout.github.io/aml-graph-detection/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AML Graph Detection. A model flagged these payments. Would you? Synthetic data.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
-<noscript><style>[data-answer]{display:revert!important}.bar{display:none!important}.arrow[data-label=no]{opacity:.3}</style></noscript>
 <script src="site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
-<p class="banner"><strong>Synthetic data.</strong> A simulator made every account and
-payment. Being flagged is a lead for a person to review, nothing more.</p>
-<header class="blue"><nav aria-label="Main"><ul><li><a href="index.html" aria-current=page>Start</a></li><li><a href="cases.html">Flagged cases</a></li><li><a href="missed.html">Missed laundering</a></li><li><a href="about.html">About</a></li></ul></nav></header>
+<p class="banner"><strong>Synthetic data.</strong> <span class=long>A simulator made every
+account and payment. Being flagged is a lead for a person to review, nothing more.</span>
+<span class=short>A flag is only a lead for review.</span></p>
+<header class="blue"><nav aria-label="Main"><a class=brand href="index.html" aria-current=page>AML Graph Detection</a>
+<ul><li><a href="cases.html">Flagged cases</a></li><li><a href="missed.html">Missed laundering</a></li><li><a href="about.html">About</a></li></ul></nav></header>
 <main id="main" tabindex="-1">
 <section class="blue hero"><div class="wrap two">
 <div><h1>A model flagged these payments. Would you?</h1>
@@ -42,16 +54,18 @@ they say nothing about how the model would do in a real bank.</p>
 
 <section class="ink lost"><div class="wrap two">
 <div><h2>506 laundering payments got past it</h2>
-<p class=lead>That is 53% of all laundering in the data. Most of them
-follow no listed pattern, and the model finds almost none of those.</p>
+<p class=lead>That is 53% of all laundering in the data. Most
+of them follow no listed pattern, and the model finds almost none of those.</p>
 <p><a class="button line" href="missed.html">See what it missed</a></p></div>
 <figure><svg class="flow " viewBox="0 0 640 560" role=img aria-label="Money-flow graph of payments the model missed: 6 separate payments between 12 accounts, drawn as dashed lines."><g class="arrow context"><path class=line d="M524.4 371.8Q528.4 358.2 532.3 344.5"/><path class=head d="M534.4 337.5L536.0 347.5L527.6 345.0Z"/></g><g class="arrow context"><path class=line d="M525.6 139.3Q538.1 131.9 550.5 124.5"/><path class=head d="M556.9 120.7L551.3 129.1L546.8 121.6Z"/></g><g class="arrow context"><path class=line d="M97.3 254.5Q108.4 263.4 119.5 272.2"/><path class=head d="M125.2 276.8L115.4 274.5L120.8 267.7Z"/></g><g class="arrow context"><path class=line d="M172.9 56.8Q200.9 89.7 228.9 122.6"/><path class=head d="M233.7 128.4L224.5 124.3L231.2 118.6Z"/></g><g class="arrow context"><path class=line d="M610.3 320.4Q585.6 321.3 560.9 322.2"/><path class=head d="M553.7 322.5L562.6 317.8L562.9 326.5Z"/></g><g class="arrow context"><path class=line d="M592.5 137.1Q563.7 140.6 534.9 144.2"/><path class=head d="M527.7 145.1L536.2 139.6L537.3 148.3Z"/></g><g class="arrow context"><path class=line d="M551.3 278.0Q548.0 289.7 544.7 301.5"/><path class=head d="M542.7 308.5L541.0 298.6L549.4 301.0Z"/></g><g class="arrow context"><path class=line d="M420.9 379.2Q397.8 369.1 374.6 359.1"/><path class=head d="M367.9 356.2L378.0 355.8L374.5 363.8Z"/></g><g class="arrow context"><path class=line d="M501.1 156.9Q464.0 189.0 426.9 221.1"/><path class=head d="M421.3 225.9L425.3 216.7L431.1 223.3Z"/></g><g class="arrow context"><path class=line d="M433.6 400.1Q432.0 420.2 430.5 440.3"/><path class=head d="M429.9 447.5L426.3 438.1L435.0 438.8Z"/></g><g class="arrow context"><path class=line d="M107.3 483.5Q116.9 500.5 126.4 517.4"/><path class=head d="M130.0 523.8L121.7 518.0L129.3 513.7Z"/></g><g class="arrow context"><path class=line d="M518.6 132.9Q534.3 96.2 549.9 59.4"/><path class=head d="M552.8 52.7L553.3 62.7L545.2 59.3Z"/></g><g class="arrow context"><path class=line d="M141.3 502.3Q140.6 508.6 139.9 514.8"/><path class=head d="M139.1 522.1L135.7 512.6L144.4 513.5Z"/></g><g class="arrow context"><path class=line d="M531.9 530.9Q544.8 532.5 557.8 534.2"/><path class=head d="M564.9 535.1L555.3 538.3L556.4 529.6Z"/></g><g class="arrow context"><path class=line d="M29.6 291.7Q72.0 289.5 114.5 287.3"/><path class=head d="M121.9 287.0L113.0 291.8L112.6 283.1Z"/></g><g class="arrow missed" style="--i:0"><path class=line d="M239.7 125.2Q229.8 86.5 219.9 47.8"/><path class=head d="M217.2 37.6L226.5 48.6L214.4 51.7Z"/></g><g class="arrow missed" style="--i:1"><path class=line d="M240.1 510.9Q201.0 520.8 162.0 530.7"/><path class=head d="M152.1 533.3L163.1 524.0L166.2 536.1Z"/></g><g class="arrow missed" style="--i:2"><path class=line d="M525.6 330.8Q491.1 351.5 456.6 372.1"/><path class=head d="M447.7 377.4L455.7 365.4L462.1 376.1Z"/></g><g class="arrow missed" style="--i:3"><path class=line d="M509.1 132.2Q499.8 93.1 490.5 53.9"/><path class=head d="M488.2 43.9L497.2 55.1L485.1 58.0Z"/></g><g class="arrow missed" style="--i:4"><path class=line d="M59.8 358.7Q89.2 331.1 118.5 303.6"/><path class=head d="M126.0 296.5L120.8 310.0L112.2 300.9Z"/></g><g class="arrow missed" style="--i:5"><path class=line d="M606.7 434.8Q596.6 473.5 586.4 512.2"/><path class=head d="M583.7 522.4L581.0 508.2L593.0 511.4Z"/></g><circle class=other cx="562.5" cy="117.4" r="4.5"/><circle class=other cx="142.0" cy="495.8" r="4.5"/><circle class=other cx="525.3" cy="530.0" r="4.5"/><circle class=other cx="598.9" cy="136.3" r="4.5"/><circle class=other cx="429.4" cy="454.1" r="4.5"/><circle class=other cx="23.0" cy="292.0" r="4.5"/><circle class=other cx="416.3" cy="230.3" r="4.5"/><circle class=other cx="522.6" cy="378.1" r="4.5"/><circle class=other cx="92.1" cy="250.4" r="4.5"/><circle class=other cx="104.1" cy="477.7" r="4.5"/><circle class=other cx="361.9" cy="353.6" r="4.5"/><circle class=other cx="555.4" cy="46.6" r="4.5"/><circle class=other cx="168.6" cy="51.8" r="4.5"/><circle class=other cx="553.1" cy="271.7" r="4.5"/><circle class=other cx="617.0" cy="320.2" r="4.5"/><circle class=account cx="243.5" cy="139.8" r="13"/><circle class=account cx="538.6" cy="323.0" r="13"/><circle class=account cx="137.0" cy="286.2" r="13"/><circle class=account cx="512.6" cy="146.9" r="13"/><circle class=account cx="434.8" cy="385.2" r="13"/><circle class=account cx="48.8" cy="369.0" r="13"/><circle class=account cx="137.4" cy="537.0" r="13"/><circle class=account cx="484.7" cy="29.2" r="13"/><circle class=account cx="610.5" cy="420.2" r="13"/><circle class=account cx="579.9" cy="537.0" r="13"/><circle class=account cx="254.7" cy="507.1" r="13"/><circle class=account cx="213.5" cy="23.0" r="13"/></svg><figcaption><span>6 payments from one scheme.</span>
 <span><span class="key missed"></span>Not caught by the model</span></figcaption></figure>
 </div></section>
 </main>
-<footer><div class=wrap><p>Sample data from IBM AMLworld (HI-Small), selected and changed,
-under <a href="LICENSE-CDLA-Sharing-1.0.txt">CDLA-Sharing-1.0</a>.
-<a href="about.html#data">What was changed</a>. <a href="https://github.com/BhaswarDeepRout/aml-graph-detection">Code on GitHub</a>.
-Font: Archivo, under the <a href="fonts/OFL.txt">Open Font License</a>.</p></div></footer>
+<footer><div class=wrap><p><b>Built by <a href="https://github.com/BhaswarDeepRout">BhaswarDeepRout</a></b>.
+<a href="https://github.com/BhaswarDeepRout/aml-graph-detection">Code on GitHub</a>.</p>
+<p>Sample data from IBM AMLworld (HI-Small), selected and changed, under
+<a href="LICENSE-CDLA-Sharing-1.0.txt">CDLA-Sharing-1.0</a>.
+<a href="about.html#data">What was changed</a>. Font: Archivo, under the
+<a href="fonts/OFL.txt">Open Font License</a>.</p></div></footer>
 </body>
 </html>

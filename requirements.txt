@@ -11,5 +11,6 @@ scikit-learn==1.10.0
 scipy==1.18.1
 
 # Development
+pillow==13.0.0
 pytest==9.2.0
 ruff==0.17.8

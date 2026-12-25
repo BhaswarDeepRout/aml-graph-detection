@@ -4,42 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="About Synthetic data only.">
-<title>About | AML graph detection</title>
-<link rel="stylesheet" href="style.css">
-<noscript><style>[data-answer]{display:revert!important}.ask{display:none}</style></noscript>
-<script src="app.js" defer></script>
+<title>About | AML Graph Detection</title>
+<meta name="description" content="Tested once on unseen days: 0.470 PR-AUC with graph features, 0.257 without. The limits, the rule and the synthetic data behind this demo.">
+<link rel="canonical" href="https://bhaswardeeprout.github.io/aml-graph-detection/about.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AML Graph Detection">
+<meta property="og:title" content="About | AML Graph Detection">
+<meta property="og:description" content="Tested once on unseen days: 0.470 PR-AUC with graph features, 0.257 without. The limits, the rule and the synthetic data behind this demo.">
+<meta property="og:url" content="https://bhaswardeeprout.github.io/aml-graph-detection/about.html">
+<meta property="og:image" content="https://bhaswardeeprout.github.io/aml-graph-detection/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AML Graph Detection. A model flagged these payments. Would you? Synthetic data.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
-<p class="banner"><strong>Synthetic data.</strong> A simulator made every account and
-payment. Being flagged is a lead for a person to review, nothing more.</p>
-<header><nav aria-label="Main"><ul><li><a href="index.html">Start</a></li><li><a href="cases.html">Flagged cases</a></li><li><a href="missed.html">Missed laundering</a></li><li><a href="about.html" aria-current=page>About</a></li></ul></nav></header>
+<p class="banner"><strong>Synthetic data.</strong> <span class=long>A simulator made every
+account and payment. Being flagged is a lead for a person to review, nothing more.</span>
+<span class=short>A flag is only a lead for review.</span></p>
+<header class="blue"><nav aria-label="Main"><a class=brand href="index.html">AML Graph Detection</a>
+<ul><li><a href="cases.html">Flagged cases</a></li><li><a href="missed.html">Missed laundering</a></li><li><a href="about.html" aria-current=page>About</a></li></ul></nav></header>
 <main id="main" tabindex="-1">
-<h1>About this demo</h1>
-<section><h2>The model</h2>
-<p>Gradient-boosted trees (LightGBM) with facts about each payment and about who paid whom
-in the 48 hours before. It was trained on 1-6 September and tested once, on 9-10 September
-2022, by <a href="https://github.com/BhaswarDeepRout/aml-graph-detection/blob/main/reports/test_plan.md">a plan written beforehand</a>.</p>
-<ul>
-<li>At 100 alerts per day, 98.2% of its alerts were labelled
-laundering. At 500 per day it was 45.3%, and it found
-47.4% of all laundering. These are averages of three training runs.</li>
-<li>The demo uses the first of those runs: 45.0% of its 1,000 alerts are
-labelled laundering.</li>
-<li><a href="https://github.com/BhaswarDeepRout/aml-graph-detection/blob/main/reports/test_results.md">Full test results</a>, including the graph neural
-network it was compared with.</li></ul></section>
-<section id=choice><h2>How the cases were chosen</h2>
-<p><a href="https://github.com/BhaswarDeepRout/aml-graph-detection/blob/main/reports/case_rule.md">The rule</a> was fixed before anyone looked at a case,
-and none was swapped afterwards.</p>
-<ul><li>8 cases with the highest rank, 6 drawn at random from the rest, and the 6
-highest-ranked false alarms still left.</li>
-<li>So the share of false alarms among the 20 is not the model's error rate. Over all
-668 cases, 511 contain no labelled laundering. The top 46
-all do.</li>
-<li>Missed laundering: 4 schemes with a listed pattern and 4 payments without one, drawn
-at random.</li></ul></section>
-<section><h2>Limits</h2>
+<section class="blue opening"><div class=wrap>
+<h1>Tested once, on two days it had never seen</h1>
+<div class=scores>
+<p class=big><b>0.470</b> <span>PR-AUC with graph features: who paid
+whom in the 48 hours before</span></p>
+<p class="big less"><b>0.257</b> <span>PR-AUC without graph features</span></p>
+</div>
+<p class=lead>PR-AUC says how well a model puts laundering ahead of normal payments: 1 is
+perfect, and a random order would score about 0.001 here.</p>
+</div></section>
+<section><div class="wrap side"><h2>98.2% of its top 100 alerts
+per day were labelled laundering</h2>
+<div><p>At 500 alerts per day it was 45.3%, and the model
+found 47.4% of all laundering.</p>
+<p>The model is made of gradient-boosted trees (LightGBM). It was trained on 1-6 September
+2022 and tested on 9-10 September, by a plan written beforehand. All of these are averages
+of three training runs. The demo uses the first run: 45.0% of its 1,000
+alerts are labelled laundering.</p>
+<p>A graph neural network scored 0.447, so the lead over it was not clear. A blend of
+both scored 0.505, but the plan did not allow a new choice after the test.</p>
+<p class=links><a class="button solid" href="https://github.com/BhaswarDeepRout/aml-graph-detection/blob/main/reports/test_plan.md">Read the test plan</a>
+<a class="button hollow" href="https://github.com/BhaswarDeepRout/aml-graph-detection/blob/main/reports/test_results.md">See all results</a></p>
+</div></div></section>
+<section class=tint><div class="wrap side"><h2>Limits</h2>
 <ul><li>The data is synthetic. Results in a real bank could be very different.</li>
 <li>The payment format is the strongest reason in every flagged case. In this data most
 laundering uses ACH, which looks like a simulator setting.</li>
@@ -47,9 +60,19 @@ laundering uses ACH, which looks like a simulator setting.</li>
 <li>Labels come from the simulator. In real life nobody has such an answer key.</li>
 <li>Summaries were written once by a language model. A program checked every account,
 amount, date and count, but it cannot tell whether a true number is used wrongly.</li>
-</ul></section>
-<section id=data><h2>Data and licence</h2>
-<p>The payments come from IBM
+</ul></div></section>
+<section id=choice><div class="wrap side"><h2>How the cases were chosen</h2>
+<div><p><a href="https://github.com/BhaswarDeepRout/aml-graph-detection/blob/main/reports/case_rule.md">The rule</a> was fixed before anyone looked at a
+case, and none was swapped afterwards.</p>
+<ul><li>8 cases with the highest rank, 6 drawn at random from the rest, and the 6
+highest-ranked false alarms still left.</li>
+<li>So the share of false alarms among the 20 is not the model's error rate. Over all
+668 cases, 511 contain no labelled laundering. The top 46
+all do.</li>
+<li>Missed laundering: 4 schemes with a listed pattern and 4 payments without one, drawn
+at random.</li></ul></div></div></section>
+<section id=data class=tint><div class="wrap side"><h2>Data and licence</h2>
+<div><p>The payments come from IBM
 <a href="https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml">Transactions for Anti Money Laundering</a> (AMLworld), the HI-Small
 files, by Erik Altman and others
 (<a href="https://arxiv.org/abs/2306.16424">paper</a>).</p>
@@ -58,11 +81,13 @@ grouped into cases, numbered and given letters. Amounts in US dollars, ranks, re
 graphs, titles and summaries were added.</p>
 <p>The sample is published under the same licence as the source, the
 <a href="LICENSE-CDLA-Sharing-1.0.txt">Community Data License Agreement - Sharing - Version 1.0</a>. The files
-are <a href="https://github.com/BhaswarDeepRout/aml-graph-detection/tree/main/demo/data">on GitHub</a>.</p></section>
+are <a href="https://github.com/BhaswarDeepRout/aml-graph-detection/tree/main/demo/data">on GitHub</a>.</p></div></div></section>
 </main>
-<footer><p>Sample data from IBM AMLworld (HI-Small), selected and changed, under
+<footer><div class=wrap><p><b>Built by <a href="https://github.com/BhaswarDeepRout">BhaswarDeepRout</a></b>.
+<a href="https://github.com/BhaswarDeepRout/aml-graph-detection">Code on GitHub</a>.</p>
+<p>Sample data from IBM AMLworld (HI-Small), selected and changed, under
 <a href="LICENSE-CDLA-Sharing-1.0.txt">CDLA-Sharing-1.0</a>.
-<a href="about.html#data">What was changed</a>.
-<a href="https://github.com/BhaswarDeepRout/aml-graph-detection">Code on GitHub</a>.</p></footer>
+<a href="about.html#data">What was changed</a>. Font: Archivo, under the
+<a href="fonts/OFL.txt">Open Font License</a>.</p></div></footer>
 </body>
 </html>

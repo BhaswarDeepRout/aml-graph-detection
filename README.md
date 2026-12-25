@@ -70,6 +70,7 @@ Of the model's 668 cases on the test days, the top 46 all contain labelled laund
 
 ```bash
 python -m src.cases.site                    # rebuilds docs/ from demo/data
+python -m src.cases.preview --browser PATH  # remakes the preview image, with Chrome or Edge
 python -m http.server 8765 --directory docs # then open http://localhost:8765
 ```
 

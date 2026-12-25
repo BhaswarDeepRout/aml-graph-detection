@@ -1,4 +1,5 @@
-/* The colours of the README header. Amber always means a flagged payment. */
+/* Amber always means a flagged payment. The blue is set once, here, and used everywhere,
+   also in the preview image. */
 @font-face {
   font-family: Archivo;
   src: url(fonts/archivo.woff2) format("woff2");
@@ -9,31 +10,31 @@
 :root {
   color-scheme: light dark;
   --side: clamp(1rem, 5vw, 4.5rem);
-  --blue: #2747D9;
+  --blue: #1B329C;
   --amber: #F6B21B;
   --white: #FFFFFF;
-  --band-quiet: #C9D3FA;
+  --band-quiet: #B9C5F2;
   --ink: #14171F;
   --page: #FFFFFF;
-  --tint: #E9EDFC;
+  --tint: #E6EAF7;
   --text: #14171F;
   --quiet: #515865;
   --rule: #B9C0CA;
-  --link: #2747D9;
-  --bar: #2747D9;
+  --link: var(--blue);
+  --bar: var(--blue);
   --low: #6B7280;
-  --mark: #808896;
+  --mark: #757D8C;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --ink: #262C3A;
     --page: #14171F;
-    --tint: #1C2130;
+    --tint: #1B2030;
     --text: #F1F3F8;
     --quiet: #B4BBC7;
     --rule: #454D5C;
-    --link: #A9B7F2;
-    --bar: #8EA0F2;
+    --link: #AAB8F5;
+    --bar: #94A5F0;
     --low: #9AA3B2;
     --mark: #6F788A;
   }
@@ -46,51 +47,59 @@ body {
   margin: 0; background: var(--page); color: var(--text);
   font: 1.0625rem/1.55 Archivo, system-ui, sans-serif; overflow-wrap: break-word;
 }
-.wrap, header ul { width: min(100% - 2 * var(--side), 78rem); margin-inline: auto; }
-h1, h2 {
-  font-weight: 800; font-stretch: 125%; line-height: 1.05; letter-spacing: -.01em;
-  margin: 0; text-wrap: balance;
-}
-h1 { font-size: clamp(2rem, 1rem + 4.6vw, 4.75rem); }
-h2 { font-size: clamp(1.6rem, 1.1rem + 2.2vw, 3rem); }
+.wrap, header nav { width: min(100% - 2 * var(--side), 78rem); margin-inline: auto; }
+h1, h2, .brand { font-weight: 800; font-stretch: 125%; letter-spacing: .035em; }
+h1, h2 { line-height: 1.08; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.8rem, 1rem + 4.2vw, 4.4rem); }
+h2 { font-size: clamp(1.5rem, 1.1rem + 2vw, 2.8rem); }
 h2.small { font-size: 1.25rem; margin-top: 2rem; }
 h3 { font-size: 1.0625rem; margin: 0 0 .5rem; }
-p { margin: 1rem 0; max-width: 62ch; }
+p, li { max-width: 62ch; }
+p { margin: 1rem 0; }
 .lead { font-size: clamp(1.125rem, 1rem + .6vw, 1.45rem); line-height: 1.45; }
 .quiet, .number { color: var(--quiet); font-size: .9375rem; }
+.date { white-space: nowrap; }
 a { color: var(--link); text-underline-offset: .18em; }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
 main:focus { outline: none; }
 
-/* Bands of colour. Text on them is always white. */
-.blue { background: var(--blue); color: var(--white); }
-.ink { background: var(--ink); color: var(--white); }
-.blue a, .ink a { color: var(--white); }
-.blue .number, .ink .number { color: var(--white); }
+/* Bands of colour. Text on blue and ink is always white. */
+.blue { background: var(--blue); color: var(--white); --band: var(--blue); }
+.ink { background: var(--ink); color: var(--white); --band: var(--ink); }
+.tint { background: var(--tint); }
+.blue a, .ink a, .blue .number, .ink .number { color: var(--white); }
 .blue :focus-visible, .ink :focus-visible { outline-color: var(--white); }
 section { padding-block: clamp(3.5rem, 8vw, 7rem); }
-.tint { background: var(--tint); }
+.opening { padding-block: clamp(2.5rem, 6vw, 5rem); }
 
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 1rem; top: .5rem; z-index: 3; padding: .6rem 1rem; background: var(--page); }
 .banner {
-  margin: 0; max-width: none; padding: .55rem 1.25rem; background: var(--ink);
-  color: var(--white); font-size: .9375rem; text-align: center;
+  margin: 0; max-width: none; padding: .5rem 1rem; background: var(--ink);
+  color: var(--white); font-size: .9375rem; text-align: center; text-wrap: balance;
 }
-header ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; list-style: none; margin-block: 0; padding: .75rem 0 0; }
+.short { display: none; }
 header { margin-bottom: -1px; }
-header a { display: block; padding: .6rem 0; text-decoration: none; border-bottom: 3px solid transparent; }
+header nav { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 2rem; padding-top: .5rem; }
+header ul { display: flex; flex-wrap: wrap; gap: 0 1.5rem; list-style: none; margin: 0; padding: 0; }
+header a { display: block; padding: .55rem 0; text-decoration: none; border-bottom: 3px solid transparent; }
 header a:hover { text-decoration: underline; }
-header a[aria-current] { border-color: var(--white); font-weight: 700; }
+header a[aria-current] { border-color: var(--white); }
+header li a[aria-current] { font-weight: 700; }
+.brand { font-size: 1.125rem; }
 
 .button, button {
   display: inline-block; min-height: 3rem; padding: .7rem 1.5rem; cursor: pointer;
   font: inherit; font-weight: 700; line-height: 1.5; text-decoration: none;
-  background: var(--white); color: var(--ink); border: 2px solid var(--white); border-radius: 0;
+  background: var(--white); color: #14171F; border: 2px solid var(--white); border-radius: 0;
 }
-.blue .button.main { color: #2747D9; font-size: 1.25rem; padding: 1rem 1.9rem; }
+.blue .button.main { color: var(--blue); font-size: 1.25rem; padding: 1rem 1.9rem; }
+.ink .button { color: #14171F; }
 .ink .button.line, .again { background: transparent; color: var(--white); }
+.button.solid { background: var(--blue); border-color: var(--blue); color: var(--white); }
+.button.hollow { background: transparent; border-color: var(--link); color: var(--link); }
 .button:hover, button:hover { text-decoration: underline; }
+.links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
 
 /* Graphs */
 figure { margin: 0; }
@@ -98,23 +107,32 @@ figure { margin: 0; }
 .flow .line { fill: none; stroke: var(--band-quiet); stroke-width: 1.5; opacity: .75; }
 .flow .head { fill: var(--band-quiet); opacity: .75; }
 .flow .account { fill: var(--white); }
-.flow .letter { fill: var(--blue); font-weight: 800; text-anchor: middle; }
-.ink .flow .letter { fill: var(--ink); }
+.flow .letter { fill: var(--band); font-weight: 800; text-anchor: middle; }
 .flow .other { fill: none; stroke: var(--band-quiet); stroke-width: 1.5; }
+.flow .core { display: none; fill: none; stroke: var(--band); stroke-width: 4.5; }
+.flow .count { fill: #14171F; font-weight: 800; text-anchor: middle; }
 .flow .flagged .line { stroke: var(--amber); stroke-width: 4; opacity: 1; }
 .flow .flagged .head { fill: var(--amber); opacity: 1; }
+.flow .flagged .badge { fill: var(--amber); }
 .flow .missed .line { stroke: var(--white); stroke-width: 3; opacity: 1; stroke-dasharray: 9 7; }
-.flow .missed .head { fill: var(--white); opacity: 1; }
+.flow .missed .head, .flow .missed .badge { fill: var(--white); opacity: 1; }
 .narrow { display: none; }
 .narrow .flagged .line { stroke-width: 3; }
+.small .line { stroke-width: 3; }
 figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.5rem; margin-top: .75rem; font-size: .9375rem; }
 .key { display: inline-block; vertical-align: middle; width: 1.75rem; border-top: 2px solid var(--band-quiet); margin-right: .5rem; }
 .key.flagged { border-top: 4px solid var(--amber); }
-.key.faded { border-top: 4px solid var(--amber); opacity: .4; }
+.key.hollow { height: 9px; border: 2px solid var(--amber); }
 .key.missed { border-top: 3px dashed var(--white); }
 .key.dot { width: .75rem; height: .75rem; border: 2px solid var(--band-quiet); border-radius: 50%; }
-.arrow { transition: opacity .6s; }
-.answered .arrow[data-label="no"] { opacity: .3; }
+
+/* The answer. Payments that are not labelled turn into outlines. Without JavaScript,
+   the link to #answer shows the same. */
+.case:has(#answer:target) [data-answer] { display: revert !important; }
+.case:is(.answered, :has(#answer:target)) .arrow[data-label="no"] .line { stroke-width: 8; }
+.case:is(.answered, :has(#answer:target)) .arrow[data-label="no"] .core { display: inline; }
+.case:is(.answered, :has(#answer:target)) .flagged[data-label="no"] :is(.head, .badge) { fill: var(--band); stroke: var(--amber); stroke-width: 2; }
+.case:is(.answered, :has(#answer:target)) .flagged[data-label="no"] .count { fill: var(--amber); }
 
 /* The trail on the start page draws itself once, payment by payment. */
 @media (prefers-reduced-motion: no-preference) {
@@ -126,51 +144,72 @@ figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.5
     opacity: 0; animation: show .15s linear calc(.8s + var(--i) * .11s) forwards;
   }
 }
-@media (prefers-reduced-motion: reduce) { .arrow { transition: none; } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes show { to { opacity: 1; } }
 
-/* Start page */
+/* Start page and big numbers */
 .hero, .lost { display: grid; align-items: center; min-height: min(90vh, 54rem); padding-block: clamp(2rem, 4vw, 3.5rem) clamp(3rem, 5vw, 4.5rem); }
-.lost h2 { font-size: clamp(2rem, 1rem + 4.6vw, 4.75rem); }
+.lost h2 { font-size: clamp(1.8rem, 1rem + 4.2vw, 4.4rem); }
 .two { display: grid; gap: 2.5rem clamp(2rem, 5vw, 5rem); align-items: center; }
 .numbers h2 { max-width: 22ch; }
 .big { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 0 1.5rem; max-width: none; margin: 2.5rem 0 1rem; }
-.big b {
-  font-size: clamp(6rem, 21vw, 16rem); font-weight: 800; font-stretch: 125%;
-  line-height: .8; letter-spacing: -.03em;
-}
+.big b { letter-spacing: .01em; font-size: clamp(6rem, 21vw, 16rem); font-weight: 800; font-stretch: 125%; line-height: .8; }
 .big span { max-width: 22ch; font-size: clamp(1.125rem, 1rem + .6vw, 1.45rem); line-height: 1.3; padding-top: 1rem; }
 .big.right { justify-content: flex-end; }
+.scores { display: grid; gap: 0 3rem; }
+.scores .big { display: block; }
+.scores .big b { display: block; font-size: clamp(4.2rem, 11.5vw, 10rem); }
+.scores .big span { display: block; }
 .strip { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 2px; margin: 2rem 0 0; }
 .strip i, .legend i { flex: none; width: 4px; height: 11px; background: var(--mark); }
 .strip i.y, .legend i.y { height: 28px; background: var(--bar); }
 .legend { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .25rem 1.75rem; max-width: none; font-size: .9375rem; color: var(--quiet); }
 .legend i { display: inline-block; margin-right: .5rem; vertical-align: bottom; }
 
-/* Case page */
-.top h1 { font-size: clamp(2rem, 1.2rem + 3.2vw, 3.75rem); }
-.top p { margin-block: .75rem; }
+/* Lists of cases */
+.cards { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 2.5rem 2rem; }
+.cards a { display: grid; gap: .35rem; color: var(--text); text-decoration: none; }
+.cards b { font-size: 1.1875rem; line-height: 1.3; }
+.cards a:hover b { text-decoration: underline; }
+.tile { display: block; padding: .5rem; margin-bottom: .4rem; background: var(--blue); }
+.missed .tile { background: var(--ink); }
+.done { font-weight: 700; color: var(--link); }
+.progress { font-weight: 700; font-size: 1.1875rem; margin-top: 0; }
+
+/* One case */
+.top { padding-block: 1.25rem clamp(2.5rem, 5vw, 4rem); }
+.top h1 { font-size: clamp(1.8rem, 3vw, 3.4rem); }
+.top p { margin-block: .4rem; }
+.top .story { margin-top: 1.75rem; }
 .facts { max-width: none; }
-.top { padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(2.5rem, 5vw, 4rem); }
 .tag { display: inline-block; padding: .1rem .7rem; font-size: .9375rem; font-weight: 700; white-space: nowrap; }
 .tag.flag { background: var(--amber); color: #14171F; margin-right: .6rem; }
+.tag.miss { outline: 2px dashed var(--white); outline-offset: -2px; margin-right: .6rem; }
 .tag.yes { background: var(--bar); color: var(--page); }
-.date { white-space: nowrap; }
 .tag.no { outline: 1px solid var(--quiet); outline-offset: -1px; color: var(--quiet); font-weight: 400; }
-#graph { margin-top: 1.5rem; }
+#graph { margin-top: .75rem; }
+/* Title, graph and key fit above the bar on a laptop screen. */
+.wide { height: clamp(19rem, 100vh - 26.5rem, 44rem); }
 .answer { border-top: 4px solid var(--white); margin-top: 2rem; padding-top: 1.25rem; }
+.answer p { margin-block: 1rem; }
 .answer:focus { outline: none; }
 .verdict { font-size: 1.35rem; font-weight: 700; }
-.accounts { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .9rem 1.5rem; }
+.verdict:empty { display: none; }
+.accounts { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .9rem 1.5rem; }
 .accounts li, td div:has(> .chip) { display: flex; align-items: center; gap: .6rem; }
 .chip { flex: none; display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; font-size: .9375rem; background: var(--blue); color: var(--white); }
-.blue .chip { background: var(--white); color: var(--blue); }
+.blue .chip, .ink .chip { background: var(--white); color: var(--band); }
 .number { line-height: 1.3; font-variant-numeric: tabular-nums; }
 
 .side { display: grid; gap: 2rem clamp(2rem, 6vw, 6rem); }
-.reasons { list-style: none; margin: 0 0 2rem; padding: 0; }
-.reasons li { padding: .7rem 0 1rem; }
+.side > *, .side > * > :first-child { margin-top: 0; }
+.side ul:not([class]) { padding-left: 1.2rem; }
+.side li + li { margin-top: .6rem; }
+.reasons, .shares { list-style: none; margin: 0 0 2rem; padding: 0; }
+.reasons li, .shares li { max-width: none; padding: .7rem 0 1rem; }
+.shares li { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; }
+.shares .track { grid-column: 1 / -1; }
+.side .reasons li, .side .shares li { margin: 0; }
 .track { display: block; margin-top: .5rem; }
 .track i { display: block; height: 14px; background: var(--bar); }
 .low .track i { background: var(--low); }
@@ -192,19 +231,25 @@ summary { cursor: pointer; color: var(--link); font-weight: 700; padding: .5rem 
 .bar p { flex: 1; margin: 0; max-width: none; font-weight: 700; font-size: 1.125rem; line-height: 1.3; }
 
 footer { border-top: 1px solid var(--rule); padding-block: 1.5rem; }
-footer p { margin: 0; max-width: none; font-size: .9375rem; color: var(--quiet); }
+footer p { margin: .25rem 0; max-width: none; font-size: .9375rem; color: var(--quiet); }
 
 @media (min-width: 900px) {
   .two { grid-template-columns: 1fr 1fr; }
   .hero .two { grid-template-columns: 1fr 1.05fr; }
+  .scores { grid-template-columns: 1fr 1fr; }
   .side { grid-template-columns: 1fr 1.7fr; }
 }
 @media (max-width: 700px) {
-  .wide { display: none; }
+  .long, .wide { display: none; }
+  .short { display: inline; }
   .narrow { display: block; }
-  header ul { gap: 0 .9rem; }
-  header a { font-size: .9375rem; }
-  .strip i { width: 4px; }
+  header nav { padding-top: .35rem; }
+  header ul { gap: 0 1.1rem; }
+  header a { padding-block: .4rem; font-size: .9375rem; }
+  .brand { font-size: 1.0625rem; }
+  .top h1 { font-size: 1.8rem; }
+  .flow .core { stroke-width: 3.4; }
+  .case:is(.answered, :has(#answer:target)) .arrow[data-label="no"] .line { stroke-width: 6.4; }
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   table, tbody, tr { display: block; }
   tr { border-top: 2px solid var(--text); padding: .8rem 0; }

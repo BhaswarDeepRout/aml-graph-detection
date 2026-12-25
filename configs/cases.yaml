@@ -1,0 +1,26 @@
+# Settings for the investigator demo. The rule is reports/case_rule.md.
+seed_of_model: 0           # LightGBM + graph, the first of the three frozen runs
+alerts_per_day: 500        # the same alert budget as recall by pattern in the test
+
+choose:
+  top: 8                   # what an investigator would open first
+  random: 6                # drawn from all other cases
+  false_alarms: 6          # the highest-scored cases without any labelled laundering
+  random_seed: 0
+
+missed:
+  listed: 4                # laundering schemes with a listed pattern
+  unlisted_ach: 2
+  unlisted_other: 2        # payment formats other than ACH
+
+context_hours: 48          # as far back as the model's own features look
+max_context: 40            # other payments shown per case
+reasons_up: 5
+reasons_down: 2
+
+work: data/processed/cases      # not committed
+demo: demo/data                 # committed, under the dataset's licence
+
+summary:
+  attempts: 3
+  max_words: 120

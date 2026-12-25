@@ -1,0 +1,42 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      # The same version as in requirements.txt.
+      - run: pip install "$(grep '^ruff==' requirements.txt)"
+      - run: ruff check .
+      - run: ruff format --check .
+
+  # No dataset, model or key is downloaded. The tests make up their own small payments.
+  # The tests of the demo site also read the sample that is stored in demo/data.
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      # The CPU version of PyTorch is much smaller, and the tests need no GPU.
+      - run: pip install -r requirements-gnn.txt --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: pytest -q

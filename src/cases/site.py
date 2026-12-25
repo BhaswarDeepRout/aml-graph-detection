@@ -212,8 +212,8 @@ def payments_part(case: dict, letter: dict, labels: set, missed: bool) -> str:
     return text + "</section>"
 
 
-def answer_part(case: dict, labels: set, total: int) -> str:
-    """The question first. The answer stays hidden until a visitor has decided."""
+def answer_text(case: dict, labels: set) -> str:
+    """Which of the flagged payments are labelled laundering, in words."""
     own = focus(case)
     yes = [i for i, p in enumerate(own, 1) if p["id"] in labels]
     no = [i for i in range(1, len(own) + 1) if i not in yes]
@@ -242,7 +242,13 @@ def answer_part(case: dict, labels: set, total: int) -> str:
             f" {plural(around, 'payment')} among the others shown for context "
             f"{'is' if around == 1 else 'are'} labelled too."
         )
-    return f"""<section class=decide data-laundering="{int(bool(yes))}">
+    return fact
+
+
+def answer_part(case: dict, labels: set, total: int) -> str:
+    """The question first. The answer stays hidden until a visitor has decided."""
+    fact = answer_text(case, labels)
+    return f"""<section class=decide data-laundering="{int(case["outcome"]["laundering"] > 0)}">
 <div class=ask><h2 id=ask>What would you do?</h2>
 <p>Escalate it to a colleague for a closer look, or dismiss it as normal activity?</p>
 <div class=buttons role=group aria-labelledby=ask>
@@ -347,29 +353,6 @@ def cards(cases: list, folder: str) -> str:
         for i, c in enumerate(cases, 1)
     )
     return f"<ol class='cards {folder}'>{items}</ol>"
-
-
-def start_page(o: dict, leading: int, shown: int, examples: int) -> str:
-    return f"""<div class=intro>
-<h1>What a money laundering detector flags, and what it misses</h1>
-<p class=lead>A model looked for laundering in two days of bank payments. This demo lets
-you review what it flagged, decide for yourself, and see where it went wrong. The banks,
-accounts and payments are all synthetic: a simulator made them, so nobody here is real.</p>
-<dl class=stats>
-<div><dt>payments checked</dt><dd>{o["payments"]:,}</dd></div>
-<div><dt>alerts raised, 500 per day</dt><dd>{o["alerts"]:,}</dd></div>
-<div><dt>top-ranked cases: every one contains labelled laundering</dt><dd>{leading}</dd></div>
-<div><dt>of {o["cases"]} cases contain no labelled laundering</dt><dd>{o["cases_false"]}</dd></div>
-</dl>
-<p>Alerts that share an account form one case. The model is right at the top of its list
-and often wrong further down. These numbers come from synthetic data, so they say nothing
-about how it would do in a real bank.</p></div>
-<div class=doors>
-<a href="cases.html"><b>Flagged cases</b><span>Review {shown} cases. Escalate or dismiss each
-one, then see the answer.</span></a>
-<a href="missed.html" class=missed><b>Missed laundering</b><span>{o["missed"]} of
-{o["laundering"]} laundering payments got past the model. See {examples} examples.</span></a>
-</div>"""
 
 
 def cases_page(cases: list, o: dict, leading: int) -> str:
@@ -479,10 +462,7 @@ def build() -> dict[str, str]:
     cases, missed = sorted(data["cases"], key=key_of), data["missed"]
     budget = load_config("cases")["alerts_per_day"]
 
-    start = start_page(o, leading, len(cases), len(missed))
-    note = "Review alerts from a money laundering detector and see what it missed."
     files = {
-        "index.html": layout("Start", start, "index.html", note=note),
         "cases.html": cases_page(cases, o, leading),
         "missed.html": missed_overview(missed, o),
         "about.html": about_page(data, test, leading),
@@ -495,6 +475,17 @@ def build() -> dict[str, str]:
         files[f"cases/{i:02}.html"] = case_page(cases, i, text, marked, o["cases"])
     for i in range(1, len(missed) + 1):
         files[f"missed/{i:02}.html"] = missed_page(missed, i, budget)
+
+    # Two pages already have the new look. Imported here, as it uses parts of this file.
+    from src.cases import pages
+
+    ranking = read(folder / "ranking.json")["cases"]
+    files["index.html"] = pages.start_page(data, cases, ranking)
+    i = pages.NEW_CASE
+    case = cases[i - 1]
+    text = summaries[key_of(case)]["text"]
+    marked = set(labels["laundering"][case["id"]])
+    files[f"cases/{i:02}.html"] = pages.case_page(cases, i, text, marked, o["cases"])
     return files
 
 

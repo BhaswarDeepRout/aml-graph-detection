@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="About Synthetic data only.">
+<title>About | AML graph detection</title>
+<link rel="stylesheet" href="style.css">
+<noscript><style>[data-answer]{display:revert!important}.ask{display:none}</style></noscript>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<p class="banner"><strong>Synthetic data.</strong> A simulator made every account and
+payment. Being flagged is a lead for a person to review, nothing more.</p>
+<header><nav aria-label="Main"><ul><li><a href="index.html">Start</a></li><li><a href="cases.html">Flagged cases</a></li><li><a href="missed.html">Missed laundering</a></li><li><a href="about.html" aria-current=page>About</a></li></ul></nav></header>
+<main id="main" tabindex="-1">
+<h1>About this demo</h1>
+<section><h2>The model</h2>
+<p>Gradient-boosted trees (LightGBM) with facts about each payment and about who paid whom
+in the 48 hours before. It was trained on 1-6 September and tested once, on 9-10 September
+2022, by <a href="https://github.com/BhaswarDeepRout/aml-graph-detection/blob/main/reports/test_plan.md">a plan written beforehand</a>.</p>
+<ul>
+<li>At 100 alerts per day, 98.2% of its alerts were labelled
+laundering. At 500 per day it was 45.3%, and it found
+47.4% of all laundering. These are averages of three training runs.</li>
+<li>The demo uses the first of those runs: 45.0% of its 1,000 alerts are
+labelled laundering.</li>
+<li><a href="https://github.com/BhaswarDeepRout/aml-graph-detection/blob/main/reports/test_results.md">Full test results</a>, including the graph neural
+network it was compared with.</li></ul></section>
+<section id=choice><h2>How the cases were chosen</h2>
+<p><a href="https://github.com/BhaswarDeepRout/aml-graph-detection/blob/main/reports/case_rule.md">The rule</a> was fixed before anyone looked at a case,
+and none was swapped afterwards.</p>
+<ul><li>8 cases with the highest rank, 6 drawn at random from the rest, and the 6
+highest-ranked false alarms still left.</li>
+<li>So the share of false alarms among the 20 is not the model's error rate. Over all
+668 cases, 511 contain no labelled laundering. The top 46
+all do.</li>
+<li>Missed laundering: 4 schemes with a listed pattern and 4 payments without one, drawn
+at random.</li></ul></section>
+<section><h2>Limits</h2>
+<ul><li>The data is synthetic. Results in a real bank could be very different.</li>
+<li>The payment format is the strongest reason in every flagged case. In this data most
+laundering uses ACH, which looks like a simulator setting.</li>
+<li>The test covers two days only.</li>
+<li>Labels come from the simulator. In real life nobody has such an answer key.</li>
+<li>Summaries were written once by a language model. A program checked every account,
+amount, date and count, but it cannot tell whether a true number is used wrongly.</li>
+</ul></section>
+<section id=data><h2>Data and licence</h2>
+<p>The payments come from IBM
+<a href="https://www.kaggle.com/datasets/ealtman2019/ibm-transactions-for-anti-money-laundering-aml">Transactions for Anti Money Laundering</a> (AMLworld), the HI-Small
+files, by Erik Altman and others
+(<a href="https://arxiv.org/abs/2306.16424">paper</a>).</p>
+<p><b>This is not the original data. It was changed:</b> a small selection of payments was
+grouped into cases, numbered and given letters. Amounts in US dollars, ranks, reasons,
+graphs, titles and summaries were added.</p>
+<p>The sample is published under the same licence as the source, the
+<a href="LICENSE-CDLA-Sharing-1.0.txt">Community Data License Agreement - Sharing - Version 1.0</a>. The files
+are <a href="https://github.com/BhaswarDeepRout/aml-graph-detection/tree/main/demo/data">on GitHub</a>.</p></section>
+</main>
+<footer><p>Sample data from IBM AMLworld (HI-Small), selected and changed, under
+<a href="LICENSE-CDLA-Sharing-1.0.txt">CDLA-Sharing-1.0</a>.
+<a href="about.html#data">What was changed</a>.
+<a href="https://github.com/BhaswarDeepRout/aml-graph-detection">Code on GitHub</a>.</p></footer>
+</body>
+</html>

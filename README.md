@@ -9,7 +9,7 @@ Detecting money-laundering patterns in bank transaction networks with graph mach
 
 Laundering rarely looks suspicious one transaction at a time. It shows up in the *shape* of the money flow: fan-outs, fan-ins, cycles and layered chains across accounts. This project tests how much a graph model adds over strong tabular baselines, and turns the scores into alerts a human investigator can review.
 
-**Status:** the data audit ([report](reports/data_audit.md)), the baselines ([report](reports/baselines_validation.md)), the graph neural networks ([report](reports/gnn_reverse.md)) and the one-time test ([report](reports/test_results.md)) are done. The final model is LightGBM with graph features, chosen on the validation days. No network met the [goal](reports/gnn_goal.md) set before training. Next is the investigator view.
+**Status:** the data audit ([report](reports/data_audit.md)), the baselines ([report](reports/baselines_validation.md)), the graph neural networks ([report](reports/gnn_reverse.md)) and the one-time test ([report](reports/test_results.md)) are done. The final model is LightGBM with graph features, chosen on the validation days. No network met the [goal](reports/gnn_goal.md) set before training. The [investigator demo](#investigator-demo) is built, but not online yet.
 
 | PR-AUC, all payments (3 seeds) | Validation, 3-4 September (fold A) | Validation, 7-8 September (fold B) | **Test, 9-10 September** |
 |---|---:|---:|---:|
@@ -61,6 +61,19 @@ LightGBM and that earlier plain network lean on payment facts that look like sim
 **Blending does not change the choice.** The last network and LightGBM with graph features were also [blended](reports/blend.md), by a [plan](reports/blend_plan.md) written beforehand. With the weight chosen on fold A, PR-AUC on fold B rises from 0.551 to 0.568, more than averaging two LightGBM models gives (0.553). But the blend fails 4 of 8 checks against LightGBM with graph features: recall at 1,000 alerts per day is not clearly better, and precision at 100 drops from 99.5% to 98.0%. So the final model stays LightGBM with graph features.
 
 What each step should improve was [written down](reports/gnn_reverse_expectations.md) before training, and the report tests it.
+
+## Investigator demo
+
+A static site in [`docs`](docs) shows 20 cases flagged for review and 8 examples of laundering the model missed. A [rule](reports/case_rule.md) written beforehand picked them. Each case has a money-flow graph, the reasons for its score from SHAP values, its payments, and a summary by a language model that a program checked against the case. Visitors choose to escalate or dismiss a case before they see the simulator's labels.
+
+Of the model's 668 cases on the test days, the top 46 all contain labelled laundering, and 511 contain none. All of the data is synthetic.
+
+```bash
+python -m src.cases.site                    # rebuilds docs/ from demo/data
+python -m http.server 8765 --directory docs # then open http://localhost:8765
+```
+
+The sample data in [`demo/data`](demo/data) has its own licence and a list of what was changed.
 
 ## Plan
 

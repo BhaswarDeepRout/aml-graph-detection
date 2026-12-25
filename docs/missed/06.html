@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="1 payment, 2 accounts, about $19,714 in total, 2022-09-10. Synthetic data only.">
+<title>One account paid another about $19,714 | AML graph detection</title>
+<link rel="stylesheet" href="../style.css">
+<noscript><style>[data-answer]{display:revert!important}.ask{display:none}</style></noscript>
+<script src="../app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<p class="banner"><strong>Synthetic data.</strong> A simulator made every account and
+payment. Being flagged is a lead for a person to review, nothing more.</p>
+<header><nav aria-label="Main"><ul><li><a href="../index.html">Start</a></li><li><a href="../cases.html">Flagged cases</a></li><li><a href="../missed.html" aria-current=page>Missed laundering</a></li><li><a href="../about.html">About</a></li></ul></nav></header>
+<main id="main" tabindex="-1">
+<div class=split><article>
+<p class=quiet>Missed example 6 of 8</p>
+<h1>One account paid another about $19,714 <span class="tag miss">Missed by the model</span></h1>
+<p>1 payment, 2 accounts, about $19,714 in total, 2022-09-10</p>
+<p>Not part of any pattern the simulator lists. The missed payment ranked 627 that day. Only the top 500 of each day become alerts.</p>
+<section><h2>How the money moved</h2>
+<div class="flow missed"><figure><svg viewBox="0 0 400 260" role="img" aria-label="Money-flow graph. A paid B."><path class="line context" d="M373.6 23.4Q298.6 47.5 243.4 102.6"/><path class="head context" d="M239.0 107.2L242.0 98.9L247.1 104.0Z"/><path class="line context" d="M26.4 79.8Q113.2 121.9 208.7 118.7"/><path class="head context" d="M215.2 118.5L207.4 122.4L207.1 115.2Z"/><path class="line strong" d="M216.6 225.0Q232.6 182.9 231.0 138.1"/><path class="head strong" d="M230.7 131.6L234.7 139.4L227.5 139.8Z"/><circle class="other" cx="378.0" cy="22.0" r="3.5"/><circle class="other" cx="22.0" cy="77.6" r="3.5"/><circle class="account" cx="211.2" cy="238.0" r="13"/><text class="letter" x="211.2" y="238.0" dy=".35em">A</text><circle class="account" cx="229.4" cy="117.5" r="13"/><text class="letter" x="229.4" y="117.5" dy=".35em">B</text></svg>
+<figcaption><span class="key strong"></span>Missed payment.
+<span class="key"></span>Other payment, for context.
+<span class="key dot"></span>Other account.</figcaption></figure>
+<div><h3>Accounts</h3><ul class=accounts><li><b class=chip>A</b> <span class=number>80D33CDA0<br>bank 0121453</span></li><li><b class=chip>B</b> <span class=number>80D340ED0<br>bank 0228321</span></li></ul></div></div></section>
+<section><h2>Why the model missed it</h2><p>These facts added less to the score than they do in the average alert. The longer the bar, the more was missing.</p><ul class=reasons><li><span>The money was sent by ACH, a type of electronic bank transfer. <span class='tag setting'>Simulator setting</span></span><span class=bar aria-hidden=true><i style="width:100%"></i></span></li><li><span>1 account had paid B by ACH in the 48 hours before.</span><span class=bar aria-hidden=true><i style="width:57%"></i></span></li><li><span>B had received about $80,645 in total in the 24 hours before.</span><span class=bar aria-hidden=true><i style="width:55%"></i></span></li><li><span>A had paid nobody by ACH in the 48 hours before.</span><span class=bar aria-hidden=true><i style="width:43%"></i></span></li><li><span>A had received nothing in the 48 hours before.</span><span class=bar aria-hidden=true><i style="width:22%"></i></span></li></ul><p class=note><b>What is a simulator setting?</b> A simulator setting says more about how this made-up data was generated than about laundering. In real bank data it could mean little.</p></section>
+<section><h2>Missed payments</h2><table role=table><caption>Missed payments</caption><thead role=rowgroup><tr role=row><th role=columnheader scope=col>No.</th><th role=columnheader scope=col>Sender</th><th role=columnheader scope=col>Receiver</th><th role=columnheader scope=col>Amount</th><th role=columnheader scope=col>Time and format</th></tr></thead><tbody role=rowgroup><tr role=row><td role=cell data-name="No."><div>1 </div></td><td role=cell data-name="Sender"><div><b class=chip>A</b> <span class="number">80D33CDA0<br>bank 0121453</span></div></td><td role=cell data-name="Receiver"><div><b class=chip>B</b> <span class="number">80D340ED0<br>bank 0228321</span></div></td><td role=cell data-name="Amount"><div><b>19,714.13 US Dollar</b><br><span class=quiet>about $19,714</span></div></td><td role=cell data-name="Time and format"><div>2022-09-10 08:11<br><span class=quiet>ACH</span></div></td></tr></tbody></table><details><summary>2 other payments of these accounts, for context</summary><p>From the 48 hours before the first missed payment to the last one.</p><table role=table><caption>Other payments</caption><thead role=rowgroup><tr role=row><th role=columnheader scope=col>No.</th><th role=columnheader scope=col>Sender</th><th role=columnheader scope=col>Receiver</th><th role=columnheader scope=col>Amount</th><th role=columnheader scope=col>Time and format</th></tr></thead><tbody role=rowgroup><tr role=row><td role=cell data-name="No."><div>1 </div></td><td role=cell data-name="Sender"><div>Other <span class="number">80D33F8B0<br>bank 01729</span></div></td><td role=cell data-name="Receiver"><div><b class=chip>B</b> <span class="number">80D340ED0<br>bank 0228321</span></div></td><td role=cell data-name="Amount"><div><b>31,150.57 US Dollar</b><br><span class=quiet>about $31,151</span></div></td><td role=cell data-name="Time and format"><div>2022-09-10 08:06<br><span class=quiet>ACH</span></div></td></tr><tr role=row><td role=cell data-name="No."><div>2 </div></td><td role=cell data-name="Sender"><div>Other <span class="number">80D33EE00<br>bank 0224466</span></div></td><td role=cell data-name="Receiver"><div><b class=chip>B</b> <span class="number">80D340ED0<br>bank 0228321</span></div></td><td role=cell data-name="Amount"><div><b>49,494.00 US Dollar</b><br><span class=quiet>about $49,494</span></div></td><td role=cell data-name="Time and format"><div>2022-09-10 08:06<br><span class=quiet>Cheque</span></div></td></tr></tbody></table></details></section>
+<p class=pager><span><a href="05.html">Previous example</a></span><span><a href="07.html">Next example</a></span></p></article>
+<nav class=side aria-label='All missed examples'><h2>All missed examples</h2><ol><li><a href="01.html" data-case="01"><b>1</b> <span>6 separate payments between 12 accounts</span></a></li><li><a href="02.html" data-case="02"><b>2</b> <span>One account paid another about $12</span></a></li><li><a href="03.html" data-case="03"><b>3</b> <span>One account paid another about $17,868</span></a></li><li><a href="04.html" data-case="04"><b>4</b> <span>4 separate payments between 8 accounts</span></a></li><li><a href="05.html" data-case="05"><b>5</b> <span>One account paid another about $678</span></a></li><li><a href="06.html" data-case="06" aria-current=page><b>6</b> <span>One account paid another about $19,714</span></a></li><li><a href="07.html" data-case="07"><b>7</b> <span>One account paid another about $3,432</span></a></li><li><a href="08.html" data-case="08"><b>8</b> <span>One account paid another about $84</span></a></li></ol></nav></div>
+</main>
+<footer><p>Sample data from IBM AMLworld (HI-Small), selected and changed, under
+<a href="../LICENSE-CDLA-Sharing-1.0.txt">CDLA-Sharing-1.0</a>.
+<a href="../about.html#data">What was changed</a>.
+<a href="https://github.com/BhaswarDeepRout/aml-graph-detection">Code on GitHub</a>.</p></footer>
+</body>
+</html>

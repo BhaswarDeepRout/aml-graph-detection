@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Review alerts from a money laundering detector and see what it missed. Synthetic data only.">
+<title>Start | AML graph detection</title>
+<link rel="stylesheet" href="style.css">
+<noscript><style>[data-answer]{display:revert!important}.ask{display:none}</style></noscript>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<p class="banner"><strong>Synthetic data.</strong> A simulator made every account and
+payment. Being flagged is a lead for a person to review, nothing more.</p>
+<header><nav aria-label="Main"><ul><li><a href="index.html" aria-current=page>Start</a></li><li><a href="cases.html">Flagged cases</a></li><li><a href="missed.html">Missed laundering</a></li><li><a href="about.html">About</a></li></ul></nav></header>
+<main id="main" tabindex="-1">
+<div class=intro>
+<h1>What a money laundering detector flags, and what it misses</h1>
+<p class=lead>A model looked for laundering in two days of bank payments. This demo lets
+you review what it flagged, decide for yourself, and see where it went wrong. The banks,
+accounts and payments are all synthetic: a simulator made them, so nobody here is real.</p>
+<dl class=stats>
+<div><dt>payments checked</dt><dd>862,792</dd></div>
+<div><dt>alerts raised, 500 per day</dt><dd>1,000</dd></div>
+<div><dt>top-ranked cases: every one contains labelled laundering</dt><dd>46</dd></div>
+<div><dt>of 668 cases contain no labelled laundering</dt><dd>511</dd></div>
+</dl>
+<p>Alerts that share an account form one case. The model is right at the top of its list
+and often wrong further down. These numbers come from synthetic data, so they say nothing
+about how it would do in a real bank.</p></div>
+<div class=doors>
+<a href="cases.html"><b>Flagged cases</b><span>Review 20 cases. Escalate or dismiss each
+one, then see the answer.</span></a>
+<a href="missed.html" class=missed><b>Missed laundering</b><span>506 of
+956 laundering payments got past the model. See 8 examples.</span></a>
+</div>
+</main>
+<footer><p>Sample data from IBM AMLworld (HI-Small), selected and changed, under
+<a href="LICENSE-CDLA-Sharing-1.0.txt">CDLA-Sharing-1.0</a>.
+<a href="about.html#data">What was changed</a>.
+<a href="https://github.com/BhaswarDeepRout/aml-graph-detection">Code on GitHub</a>.</p></footer>
+</body>
+</html>

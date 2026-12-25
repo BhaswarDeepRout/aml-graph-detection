@@ -148,7 +148,8 @@ account and payment. Being flagged is a lead for a person to review, nothing mor
 {body}
 </main>
 <footer><div class=wrap><p><b>Built by <a href="{OWNER}">BhaswarDeepRout</a></b>.
-<a href="{REPO}">Code on GitHub</a>.</p>
+<a href="{REPO}">Code on GitHub</a>, under the
+<a href="{REPO}/blob/main/LICENSE">MIT licence</a>.</p>
 <p>Sample data from IBM AMLworld (HI-Small), selected and changed, under
 <a href="{up}{LICENCE}">CDLA-Sharing-1.0</a>.
 <a href="{up}about.html#data">What was changed</a>. Font: Archivo, under the

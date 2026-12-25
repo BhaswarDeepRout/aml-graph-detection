@@ -5,6 +5,8 @@
   <img src="https://raw.githubusercontent.com/BhaswarDeepRout/BhaswarDeepRout/main/assets/readme-aml-graph-detection-light.svg" width="100%" alt="AML Graph Detection: Finds money laundering by the shape of the money flow, testing graph neural networks against strong gradient-boosted baselines.">
 </picture>
 
+[![Tests](https://github.com/BhaswarDeepRout/aml-graph-detection/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/BhaswarDeepRout/aml-graph-detection/actions/workflows/tests.yml)
+
 **[Try the live demo](https://bhaswardeeprout.github.io/aml-graph-detection/)**: look at payments a model flagged, decide, and see whether you were right.
 
 [![A case in the demo: three accounts, five numbered payments in amber on blue, and the buttons Escalate and Dismiss](reports/figures/demo.png)](https://bhaswardeeprout.github.io/aml-graph-detection/)
@@ -53,6 +55,10 @@ python -m http.server 8765 --directory docs # then open http://localhost:8765
 
 The sample data in [`demo/data`](demo/data) has its own licence and a list of what was changed.
 
+## Tests
+
+`pip install -r requirements-gnn.txt`, then `pytest` and `ruff check .`. They need no dataset: the tests make up their own small payments, and those of the demo site also read the sample in `demo/data`. GitHub runs both on every push.
+
 ## Plan
 
 1. Data audit and leakage checks
@@ -99,3 +105,12 @@ The test was run with `python -m src.final.score --test`, which refuses to run a
 Altman et al., *Realistic Synthetic Financial Transactions for Anti-Money Laundering Models*, NeurIPS 2023 Datasets and Benchmarks. [arXiv:2306.16424](https://arxiv.org/abs/2306.16424)
 
 The dataset is released under the Community Data License Agreement - Sharing - Version 1.0.
+
+## Licences
+
+The code is under the [MIT licence](LICENSE). **Two parts are not:**
+
+- The sample data in [`demo/data`](demo/data), and the same data in the pages and pictures in [`docs`](docs), stay under [CDLA-Sharing-1.0](demo/data/LICENSE-CDLA-Sharing-1.0.txt), like the dataset they come from.
+- The Archivo font in [`docs/fonts`](docs/fonts) is under the [SIL Open Font License](docs/fonts/OFL.txt).
+
+[LICENSES.md](LICENSES.md) lists every part.

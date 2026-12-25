@@ -16,6 +16,9 @@
 | --- | --- |
 | `cases.json` | 20 cases flagged for review, 8 examples of missed laundering, and the true totals |
 | `summaries.json` | One checked summary per case, with any rejected drafts |
+| `labels.json` | Which of the payments shown are labelled laundering in the simulated data |
 | `graphs/` | One money-flow graph per case |
 
-`python -m src.cases.build` makes the cases and graphs again. It needs the full dataset and the saved test scores, which are not in this repo.
+`python -m src.cases.build` makes the cases and graphs again. It needs the full dataset and the saved test scores, which are not in this repo. `python -m src.cases.labels` does the same for the labels.
+
+The [demo site](../../docs) is built from these files with `python -m src.cases.site`, which needs nothing else.

@@ -1,0 +1,82 @@
+{
+ "03743a682dbd511ce616087edcd3e8ab63107801a2133c9d78a54e21d509014a": {
+  "rejected": [],
+  "text": "One ACH payment was flagged for review. On 2022-09-09 at 15:32, account 8060163F0 (bank 0111443) paid 11,172.92 US Dollar to account 80FEEEF10 (bank 017327). The payment format did most to raise the score. The sender had not paid this receiver in the 48 hours before, and the amount also counted. In the 24 hours before, the receiver had been paid by 3 different accounts; in the 48 hours before, the sender had been paid by 4 different accounts. A person could check what the payment was for and whether these accounts have dealt with each other earlier."
+ },
+ "171f81416ae57d4087bbfe54011726e7402a638bcad5a6effd7e826b9d92d779": {
+  "rejected": [],
+  "text": "Nine ACH payments were flagged for review, all sent by account 80154AAF0 (bank 021749), each to a different account. The first left on 2022-09-09 at 15:08: 996.41 Euro to account 80142A910 (bank 001299). The last left on 2022-09-10 at 19:49: 29,925.28 Yuan to account 800E1A2C0 (bank 003). Together they come to about $64,774. The payment format raised the score most, followed by receivers the sender had not paid in the 48 hours before, and by how many different accounts it had paid. A person could check who the receivers are and why the currencies differ."
+ },
+ "1ad0ae3c520c7639e18ec6319afb14026063603fa9cea110824f3422b0492be2": {
+  "rejected": [],
+  "text": "One ACH payment was flagged for review. On 2022-09-10 at 21:28, account 80010ECB0 (bank 020) paid 11,608.67 Euro, about $13,603, to account 800248110 (bank 00410). The payment format raised the score most. The sender had not paid this receiver in the 48 hours before, and the amount counted too. The receiver was active: it had made 15 payments in the 48 hours before. A person could check what the payment was for, and whether the receiver's activity fits its usual business."
+ },
+ "228bd72656430e0227554f84ed7c31145aa0bed20f8d98035f8f5526806a760a": {
+  "rejected": [],
+  "text": "One ACH payment was flagged for review. On 2022-09-09 at 07:09, account 802B709A0 (bank 016354) paid 6,109.28 Euro, about $7,159, to account 8094726D0 (bank 0012461). The payment format raised the score most. The sender had not paid this receiver in the 48 hours before. In the same 48 hours, the receiver had been paid by 4 different accounts, 3 of them using this payment format. A person could check whether the accounts paying this receiver are connected, and what the payments were for."
+ },
+ "2b1c95c85a50289a0e21d91bcca33633e68886d1ca010e80db44e32ef98e3f0a": {
+  "rejected": [],
+  "text": "Eleven ACH payments were flagged for review, all sent by account 8078765D0 (bank 013862), each to a different account. The first left on 2022-09-09 at 08:46: 14,172.64 Euro to account 80211A0E0 (bank 021918). The last left on 2022-09-10 at 17:13: 11,516.81 US Dollar to account 80D519890 (bank 0014387). The total is about $137,521. The payment format raised the score most, followed by receivers the sender had not paid in the 48 hours before, and by how many different accounts it had paid. A person could check who the receivers are and where the sender's money came from."
+ },
+ "37292e8cf617fc85cfd9f19459870ba56bc96a5eb5d17cf3b84106db99cb9451": {
+  "rejected": [],
+  "text": "28 ACH payments between 24 accounts were flagged for review, all in Saudi Riyal, about $262,542 in total. They run from 2022-09-09 05:08 to 2022-09-10 19:56. Account 811B6E170 (bank 0118) is part of 6 of them. One line of payments stands out on 2022-09-10: account 812D1B280 (bank 0251264) sent 48,868.46 Saudi Riyal to account 811FCA7B0 (bank 0148016), which sent 49,149.32 Saudi Riyal on to account 811EDA940 (bank 0223). The payment format, new receivers and the amounts raised the score most. A person could follow such lines and check how the accounts are related."
+ },
+ "41213508fa6ebb52c469d6e8a1211d234e26a71bc700bbebd528b951f5dd7a08": {
+  "rejected": [],
+  "text": "One ACH payment was flagged for review. On 2022-09-09 at 17:35, account 8104C2D10 (bank 0223026) paid 14,411.55 Euro, about $16,887, to account 812525C30 (bank 026624). The payment format raised the score most, followed by the fact that the sender had not paid this receiver in the 48 hours before, and by the amount. In the same 48 hours, the sender had taken in about $13,138. A person could check where that money came from and what this payment was for."
+ },
+ "484e647038751b934d4425365254d4601fbbb25ad1f48d43d776ecf9addea7fd": {
+  "rejected": [],
+  "text": "One ACH payment was flagged for review. On 2022-09-10 at 15:22, account 80EC9A210 (bank 0138335) paid 17,211.40 Swiss Franc, about $18,810, to account 80EC9B0C0 (bank 0137218). The payment format raised the score most, followed by the fact that the sender had not paid this receiver in the 48 hours before, and by the amount. In the same 48 hours, the receiver had been paid by 2 different accounts. A person could check what the payment was for and who else paid this receiver."
+ },
+ "5a424e87059ef70d098eb97415ff610b0800737d55a5f7cd411dd683a7e2180f": {
+  "rejected": [],
+  "text": "One ACH payment was flagged for review. On 2022-09-10 at 18:40, account 80923D480 (bank 0015447) paid 10,339.03 US Dollar to account 80148AA00 (bank 002824). The payment format raised the score most, followed by the fact that the sender had not paid this receiver in the 48 hours before, and by the amount. In the same 48 hours, the sender had taken in about $11,341, a little more than it paid out here. A person could check where that money came from and what this payment was for."
+ },
+ "6f444b8a97b677e954240b88e77607c26f9ce2868fdcecd5066f3d593d63c06a": {
+  "rejected": [],
+  "text": "Eight ACH payments were flagged for review, all sent by account 808D6F2D0 (bank 021611), each to a different account. The first left on 2022-09-09 at 01:10: 8,694.32 UK Pound to account 808157020 (bank 0122047). The last left on 2022-09-10 at 23:31: 746,439.72 Ruble to account 806238AD0 (bank 0016649). Together they come to about $101,914. The payment format raised the score most, followed by receivers the sender had not paid in the 48 hours before, and by how many different accounts it had paid. A person could check who the receivers are and why so many currencies are used."
+ },
+ "70ed063a30bda72f135c65ac843342e0221f15cd3fb2c1378d3db82a0c7116ec": {
+  "rejected": [],
+  "text": "One ACH payment was flagged for review. On 2022-09-10 at 09:36, account 8067408E0 (bank 018819) paid 9,022.87 US Dollar to account 8067429E0 (bank 017732). The payment format raised the score most, followed by the fact that the sender had not paid this receiver in the 48 hours before, and by the amount. In the same 48 hours, the sender had been paid by 3 different accounts. A person could check who paid the sender, and what this payment was for."
+ },
+ "78ade64fd808ebbb73ae1314b90b42f1d1dd1bad53278057cc12f92944c0d62b": {
+  "rejected": [],
+  "text": "One ACH payment was flagged for review. On 2022-09-09 at 15:35, account 8071F05E0 (bank 0217096) paid 899,894.11 Ruble, about $11,566, to account 807415FB0 (bank 0218783). The payment format raised the score most. The sender had not paid this receiver in the 48 hours before. In the same 48 hours, 6 different accounts had paid the receiver, all of them using this payment format. A person could check whether the accounts paying this receiver are connected, and what the payments were for."
+ },
+ "964a72ccc77bf1fbcb038d9072454157b58570a41e1097f6f4ee862d0c168a85": {
+  "rejected": [],
+  "text": "One ACH payment was flagged for review. On 2022-09-09 at 17:39, account 800242CC0 (bank 023) paid 12,601.65 Euro, about $14,766, to account 80012D760 (bank 011). The payment format raised the score most, followed by the fact that the sender had not paid this receiver in the 48 hours before, and by the amount. The receiver was active: it had made 38 payments in the same 48 hours. A person could check what the payment was for, and whether the receiver's activity fits its usual business."
+ },
+ "a98589c2b722d46b1dec5e9e572ea92bed3078dfb5cce084e91507c3ffe293af": {
+  "rejected": [],
+  "text": "Four ACH payments between 2 accounts were flagged for review, all in Saudi Riyal, about $55,865 in total. On 2022-09-09, account 812D129C0 (bank 0050202) paid account 812D127D0 (bank 0222) twice: 53,292.35 Saudi Riyal at 00:25 and 70,077.51 Saudi Riyal at 18:42. On 2022-09-10, money went the other way: 36,309.01 Saudi Riyal at 03:50 and 49,874.64 Saudi Riyal at 10:03. The payment format raised the score most, followed by the receiver having paid the sender shortly before. A person could check why money went in both directions."
+ },
+ "af8e3fe8e2b7c61904b88b25a4ffd7b7c90a9357abfe4520e20359103b480dfd": {
+  "rejected": [],
+  "text": "Two ACH payments were flagged for review. On 2022-09-09, account 805B57830 (bank 0113779) received 15,347.67 US Dollar at 19:45 from account 805B576F0 (bank 004503), and 11,953.38 US Dollar at 19:56 from account 805B57600 (bank 006129). The total is about $27,301. The payment format raised the score most, followed by senders that had not paid this receiver in the 48 hours before, and by the amounts. Neither sender had made a payment in the 24 hours before. A person could check whether the two senders are connected and why they paid so close together."
+ },
+ "caa6ed6507571ddb58b3267f84d4b03d7740141ff423b576ad51cef0ee21e6dc": {
+  "rejected": [],
+  "text": "Five ACH payments between 3 accounts were flagged for review, all in Saudi Riyal, about $35,833 in total. On 2022-09-09, account 811FFF630 (bank 0148350) paid both other accounts: 19,776.22 Saudi Riyal to account 812D0C3C0 (bank 0148350) and 63,212.42 Saudi Riyal to account 812D0C600 (bank 0050528). Those two then paid each other: 14,744.79 Saudi Riyal one way at 17:07, and two payments back on 2022-09-10 at 18:49. The payment format and payments in both directions raised the score. A person could check how the accounts are related."
+ },
+ "d97904dc33f404231fc2e90657a918bee0df1fc5f828d6b12304e05aeae9851f": {
+  "rejected": [],
+  "text": "Four ACH payments were flagged for review, all to account 801A21E40 (bank 014325), each from a different account. The first came on 2022-09-09 at 07:08: 14,246.13 US Dollar from account 8010F4680 (bank 01522). The last came on 2022-09-10 at 18:48: 6,620.88 US Dollar from account 803146110 (bank 001267). The total is about $35,042. The payment format raised the score most, followed by senders that had not paid this receiver in the 48 hours before, and by how many different accounts had paid it. A person could check who the senders are and where the money goes next."
+ },
+ "eee55ed6d6e82e3f9207d7b90176d18c7bb4f9b06d2d2c60b4ed35f0577dfbd8": {
+  "rejected": [],
+  "text": "One ACH payment was flagged for review. On 2022-09-09 at 13:32, account 8031D8170 (bank 015180) paid 16,997.27 Euro, about $19,917, to account 80D484720 (bank 0021922). The payment format raised the score most, followed by the fact that the sender had not paid this receiver in the 48 hours before, and by the amount. In the 24 hours before, the receiver had been paid by 3 different accounts. A person could check who those accounts are and what this payment was for."
+ },
+ "fab1324671261c8bb61b3933dda9e657aa972f08900f3771aee6c96c8610aebb": {
+  "rejected": [],
+  "text": "Seven ACH payments were flagged for review, all sent by account 808839F70 (bank 0023289), each to a different account. The first left on 2022-09-09 at 06:02: 10,075.67 Swiss Franc to account 80F177DB0 (bank 0039678). The last left on 2022-09-10 at 16:50: 18,532.14 US Dollar to account 80D1AC960 (bank 008771). Together they come to about $94,936. The payment format raised the score most, followed by receivers the sender had not paid in the 48 hours before, and by how many different accounts it had paid. A person could check who the receivers are and why the currencies differ."
+ },
+ "fc39c43ee3a543edfc194257fd2948e93ce0cb96d065eb12ceacfaa291013ae9": {
+  "rejected": [],
+  "text": "Eight ACH payments between 4 accounts were flagged for review, all in Saudi Riyal, about $95,842 in total. They run from 2022-09-09 04:55 to 2022-09-10 18:55. Account 811B83280 (bank 0222) and account 811C599A0 (bank 0048309) are each part of 6 of them. The first sent the second 70,986.04 Saudi Riyal on 2022-09-09 and 69,912.59 Saudi Riyal on 2022-09-10. Account 811C599A0 also moved 47,970.16 Saudi Riyal to itself. The payment format, the number of accounts paying the receiver and payments in both directions raised the score. A person could check how the accounts are related."
+ }
+}

@@ -4,6 +4,8 @@ LightGBM works out exact SHAP values itself (`pred_contrib`). They add up to the
 in log-odds. Values of the same fact over 1, 24 and 48 hours are added together.
 """
 
+import re
+
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
@@ -33,6 +35,13 @@ HISTORY = {
     "receiver_payees": "the receiver had paid {n} different accounts",
     "pair_count": "the sender had paid this same receiver {n} times",
     "reverse_pair_count": "the receiver had paid this sender {n} times",
+}
+
+# "0 to 1 times" stays as it is.
+ONE = {
+    "times": "once",
+    "payments": "1 payment",
+    "different accounts": "1 account",
 }
 
 
@@ -72,8 +81,8 @@ def sentence(name: str, window: int | None, X: pd.DataFrame) -> str:
         text, values = HISTORY[name], X[f"{name}_{window}h"]
         text = text.format(n=spread(values, False), usd=spread(values, True))
         text = text.replace("about $0", "$0") if text.endswith("$0") else text
-        text = text.replace(" 1 times", " once").replace(" 1 payments", " 1 payment")
-        text = text.replace(" 1 different accounts", " 1 account")
+        for plural, single in ONE.items():
+            text = re.sub(rf"(?<!to )\b1 {plural}", single, text)
         hours = "hour" if window == 1 else f"{window} hours"
         return f"In the {hours} before, {text}"
     values = X[name]

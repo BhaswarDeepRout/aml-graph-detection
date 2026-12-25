@@ -98,6 +98,12 @@ def test_reasons_add_up_windows_and_state_the_values():
     assert down["text"] == "The amount is about $10"
     zero = pd.DataFrame({"sender_sent_usd_1h": [0.0]})
     assert sentence("sender_sent_usd", 1, zero).endswith("the sender had sent $0")
+    pairs = pd.DataFrame({"pair_count_1h": [1.0, 0.0]})
+    assert sentence("pair_count", 1, pairs).endswith("receiver 0 to 1 times")
+    assert sentence("pair_count", 1, pairs[:1]).endswith("receiver once")
+    payers = pd.DataFrame({"receiver_payers_same_format_1h": [1.0]})
+    text = sentence("receiver_payers_same_format", 1, payers)
+    assert text.startswith("In the hour before, 1 account had paid the receiver")
 
 
 CASE = {

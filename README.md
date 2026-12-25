@@ -113,4 +113,4 @@ The code is under the [MIT licence](LICENSE). **Two parts are not:**
 - The sample data in [`demo/data`](demo/data), and the same data in the pages and pictures in [`docs`](docs), stay under [CDLA-Sharing-1.0](demo/data/LICENSE-CDLA-Sharing-1.0.txt), like the dataset they come from.
 - The Archivo font in [`docs/fonts`](docs/fonts) is under the [SIL Open Font License](docs/fonts/OFL.txt).
 
-[LICENSES.md](LICENSES.md) lists every part.
+[NOTICE.md](NOTICE.md) lists every part.

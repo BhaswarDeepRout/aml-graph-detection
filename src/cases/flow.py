@@ -7,6 +7,7 @@ number on another arrow.
 """
 
 import math
+from collections import Counter
 from dataclasses import dataclass
 from html import escape
 
@@ -33,6 +34,9 @@ class Size:
     gap: float = 34.0  # free space between two accounts
     clear: float = 4.0  # free space between an arrow and an account it passes
     number: float = 0.0  # side of the square with a payment's number, 0 for none
+    # Degrees between arrows that join the same two accounts. With a value, every
+    # arrowhead must also stay clear of all other arrows. Used for the small drawings.
+    spread: float = 0.0
 
 
 def arrows(case: dict) -> list[dict]:
@@ -127,11 +131,24 @@ def crossings(lines: list, spots: dict) -> int:
     return int((first & second).sum() // 2)
 
 
+def fan(n: int) -> list[float]:
+    """Bends for n arrows side by side, evenly spread around the straight line. A few
+    more follow, for when one of these is blocked."""
+    first = (n - 1) / 2
+    return sorted((k - first for k in range(-1, n + 1)), key=abs)
+
+
 def route(lines: list, spots: dict, main: set, size: Size):
     """One curve per arrow, how many touch an account, and how much they bend."""
-    curves, touching, bending, taken = [], 0, 0.0, set()
-    for line in lines:
-        a, b = line["from"], line["to"]
+    curves, touching, bending, taken = {}, 0, 0.0, set()
+    count = Counter(tuple(sorted((x["from"], x["to"]))) for x in lines)
+    order = range(len(lines))
+    if size.spread:
+        # Loops come last, so they can turn to where no other arrow is.
+        order = sorted(order, key=lambda i: lines[i]["from"] == lines[i]["to"])
+    for index in order:
+        a, b = lines[index]["from"], lines[index]["to"]
+        pair = tuple(sorted((a, b)))
         others = [n for n in spots if n not in (a, b)]
         if a == b:
             options = [
@@ -142,11 +159,15 @@ def route(lines: list, spots: dict, main: set, size: Size):
             # The same bend seen from the other end has the opposite sign.
             sign = 1 if a < b else -1
             options = []
-            for bend in BENDS:
-                offset = bend * max(24, 1.8 * size.account, 2.3 * size.number)
+            step = max(24, 1.8 * size.account, 2.3 * size.number)
+            half = np.hypot(*(spots[a] - spots[b])) / 2
+            for bend in fan(count[pair]) if size.spread else BENDS:
+                offset = bend * step
+                if size.spread:
+                    offset = half * math.tan(math.radians(bend * size.spread))
                 control = control_point(spots[a], spots[b], offset)
                 points = bezier(spots[a], control, spots[b])
-                options.append(((min(a, b), max(a, b), sign * bend), control, points))
+                options.append(((*pair, sign * bend), control, points))
         best = None
         for i, (name, control, points) in enumerate(options):
             if name in taken:
@@ -159,13 +180,18 @@ def route(lines: list, spots: dict, main: set, size: Size):
             low, high = points.min(axis=0), points.max(axis=0)
             outside = low.min() < 3 or high[0] > size.width - 3
             hits += int(outside or high[1] > size.height - 3)
-            if best is None or (hits, i) < best[0]:
-                best = ((hits, i), name, control, points)
+            crowded = 0
+            if a == b and size.spread:
+                far = points[8:-2]
+                near = (nearest(far, p) for c in curves.values() for p in c["points"])
+                crowded = sum(x < size.head for x in near)
+            if best is None or (hits, crowded, i) < best[0]:
+                best = ((hits, crowded, i), name, control, points)
         taken.add(best[1])
         touching += best[0][0]
-        bending += best[0][1]
-        curves.append({"control": best[2], "points": best[3]})
-    return curves, touching, bending
+        bending += best[0][2]
+        curves[index] = {"control": best[2], "points": best[3]}
+    return [curves[i] for i in range(len(lines))], touching, bending
 
 
 def solve(case: dict, size: Size) -> dict:
@@ -184,6 +210,8 @@ def solve(case: dict, size: Size) -> dict:
         places = []
         if size.number and not touching:
             places, touching = number_spots(lines, curves, spots, main, size)
+        if size.spread and not touching:
+            touching = covered_heads(lines, curves, spots, size)
         score = (touching, 3 * crossed + bending)
         if best is None or score < best[0]:
             best = (score, spots, curves, places)
@@ -243,6 +271,30 @@ def number_spots(lines: list, curves: list, spots: dict, main: set, size: Size):
         places.append(best[1])
         touched += best[0][0]
     return places, touched
+
+
+def covered_heads(lines: list, curves: list, spots: dict, size: Size) -> int:
+    """How many arrowheads are touched by another arrow. All accounts are big ones."""
+    middles, drawn = [], []
+    for line, curve in zip(lines, curves, strict=True):
+        points = curve["points"]
+        if line["from"] == line["to"]:
+            points = points[3:-3]
+            middles.append(points[-1])
+        else:
+            to_end = np.hypot(*(points - spots[line["to"]]).T)
+            to_start = np.hypot(*(points - spots[line["from"]]).T)
+            points = points[(to_end > size.account + 2) & (to_start > size.account + 2)]
+            aim = size.account + 2 + size.head / 2
+            middles.append(curve["points"][np.abs(to_end - aim).argmin()])
+        drawn.append(points)
+    return sum(
+        nearest(drawn[j], middle) < size.head * 0.5 + 3
+        or np.hypot(*(middles[j] - middle)) < size.head
+        for i, middle in enumerate(middles)
+        for j in range(len(lines))
+        if i != j
+    )
 
 
 def spot(p) -> str:

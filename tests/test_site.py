@@ -203,6 +203,48 @@ def test_each_flagged_payment_has_its_own_arrow_label_and_number(built):
             assert "data-label" not in svg and "flagged" not in svg
 
 
+def points_of(path: str, steps: int = 200) -> np.ndarray:
+    """Points along a drawn line: a curve, or the many short lines of a loop."""
+    numbers = np.array(re.findall(r"-?[\d.]+", path), dtype=float).reshape(-1, 2)
+    if "Q" not in path:
+        return numbers
+    return flow.bezier(*numbers, np.linspace(0, 1, steps)[:, None])
+
+
+def covered_arrowheads(svg: str) -> int:
+    """Arrowheads that another arrow runs through, read from the finished drawing."""
+    lines = [points_of(p) for p in re.findall(r'class=line d="([^"]+)"', svg)]
+    heads = [points_of(p) for p in re.findall(r'class=head d="([^"]+)"', svg)]
+    assert len(lines) == len(heads) > 0
+    covered = 0
+    for i, head in enumerate(heads):
+        middle, half = head.mean(axis=0), np.hypot(*(head[1] - head[2])) / 2
+        others = [flow.nearest(x, middle) for k, x in enumerate(lines) if k != i]
+        others += [flow.nearest(x, middle) for k, x in enumerate(heads) if k != i]
+        # Half a head's width plus half of a line.
+        covered += any(far < half + 1 for far in others)
+    return covered
+
+
+def test_every_arrowhead_in_the_lists_is_visible(built):
+    for page in ("cases.html", "missed.html"):
+        small = re.findall(r'<svg class="flow small".*?</svg>', built[page], re.S)
+        found = {i: covered_arrowheads(svg) for i, svg in enumerate(small, 1)}
+        assert not any(found.values()), (page, found)
+
+
+def test_the_arrowhead_test_notices_a_covered_one():
+    head = '<path class=head d="M50 0L40 4L40 -4Z"/>'
+    line = '<path class=line d="M0 0Q20 0 42 0"/>'
+    far = '<path class=line d="M0 50Q20 50 42 50"/>'
+    far += '<path class=head d="M50 50L40 54L40 46Z"/>'
+    close = (
+        '<path class=line d="M0 9Q25 5 42 2"/><path class=head d="M50 1L41 6L40 -2Z"/>'
+    )
+    assert covered_arrowheads(line + head + far) == 0
+    assert covered_arrowheads(line + head + close) == 2
+
+
 def test_small_drawings_never_hint_at_the_answer(built):
     small = re.findall(r'<svg class="flow small".*?</svg>', built["cases.html"], re.S)
     assert len(small) == len(DATA["cases"])

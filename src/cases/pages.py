@@ -77,6 +77,16 @@ def shapes(case: dict) -> tuple[Size, Size]:
     return Size(1136, 470, 17, 5, 11, 38, 4), Size(380, 620, 13.5, 3.5, 8, 20, 3)
 
 
+def small_shape(case: dict) -> Size:
+    """The drawing in a list, in which every arrowhead has to be visible."""
+    accounts = len(case["accounts"])
+    if accounts > 12:
+        return Size(400, 240, 6.5, 3, 5.5, 12, 2, spread=36)
+    if accounts > 4:
+        return Size(400, 240, 10, 3, 8, 36, 3, spread=34)
+    return Size(400, 240, 11, 3, 8, 90, 3, spread=34)
+
+
 def plural(n: int, word: str) -> str:
     return f"{n:,} {word}{'' if n == 1 else 's'}"
 
@@ -481,15 +491,9 @@ def cards(cases: list, folder: str) -> str:
     items = ""
     for i, case in enumerate(cases, 1):
         own = case | {"payments": focus(case)}
-        many = len(case["accounts"]) > 12
-        size = (
-            Size(400, 240, 7, 3, 7, 14, 2)
-            if many
-            else Size(400, 240, 10, 3, 10, 36 if len(case["accounts"]) > 4 else 90, 3)
-        )
         items += (
             f'<li><a href="{folder}/{i:02}.html" data-case="{i:02}">'
-            f"<span class=tile aria-hidden=true>{draw(own, size, kind='small')}</span>"
+            f"<span class=tile aria-hidden=true>{draw(own, small_shape(case), kind='small')}</span>"
             f"<b>{escape(title(case))}</b>"
             f"<span class=quiet>{one_line_dates(case_facts(case))}</span></a></li>"
         )
